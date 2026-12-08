@@ -74,12 +74,49 @@
   .level-btn:active { transform: scale(.97); }
   #jobLabel { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 18px); transform: translateX(-50%); z-index: 2; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.88); color: #6f685e; font-size: 13px; white-space: nowrap; pointer-events:none; }
   #jobLabel.hidden { display:none; }
-  @media (max-width: 480px) {
-    #levelNav { left: max(4px, env(safe-area-inset-left, 0px)); width: 42px; padding: 4px; max-height: 62vh; }
-    .level-nav-title { font-size: 9px; padding-bottom: 4px; }
-    .level-btn { justify-content: center; min-height: 29px; padding: 0 2px; font-size: 0; }
-    .level-btn .num { font-size: 11px; }
-  }  @media (max-width: 420px) { #toolShelf { gap: 4px; padding: 5px; bottom: calc(env(safe-area-inset-bottom, 0px) + 58px); } .tool-btn { min-width: 0; flex: 1; height: 40px; padding: 0 7px; font-size: 12px; } #jobLabel { top: calc(env(safe-area-inset-top, 0px) + 102px); } #hint { font-size: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); } }
+  .mobile-level-toggle, .sound-toggle, #mobileLevelMenu { display: none; }
+  .mobile-level-menu.hidden { display: none; }
+  @media (max-width: 480px), (max-height: 500px) and (pointer: coarse) {
+    #levelNav { display: none !important; }
+    .sound-toggle, .mobile-level-toggle {
+      position: fixed; z-index: 7; right: max(12px, env(safe-area-inset-right, 0px));
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      min-height: 40px; padding: 0 10px; border: 1px solid #e7e3dc; border-radius: 11px;
+      background: rgba(255,255,255,.97); color: #5e5a53; box-shadow: 0 2px 8px rgba(50,40,20,.12);
+      font-size: 13px; white-space: nowrap; touch-action: manipulation;
+    }
+    .sound-toggle { top: calc(env(safe-area-inset-top, 0px) + 10px); }
+    .mobile-level-toggle { top: calc(env(safe-area-inset-top, 0px) + 58px); }
+    .mobile-level-toggle.hidden { display: none; }
+    #jobLabel { top: calc(env(safe-area-inset-top, 0px) + 108px); max-width: calc(100vw - 24px); font-size: 12px; }
+    #hud { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 12px); }
+    .board { padding: 10px 12px; gap: 12px; }
+    #score { font-size: 34px; }
+    #best { font-size: 20px; }
+    #toolShelf { gap: 4px; padding: 5px; bottom: calc(env(safe-area-inset-bottom, 0px) + 58px); }
+    .tool-btn { min-width: 0; flex: 1; height: 40px; padding: 0 7px; font-size: 12px; }
+    #hint { max-width: calc(100vw - 20px); font-size: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); white-space: normal; text-align: center; justify-content: center; }
+    #mobileLevelMenu {
+      position: fixed; z-index: 9; inset: 0; display: none; place-items: center;
+      padding: calc(env(safe-area-inset-top, 0px) + 16px) 14px calc(env(safe-area-inset-bottom, 0px) + 16px);
+      background: rgba(25, 26, 28, .34); touch-action: auto;
+    }
+    #mobileLevelMenu.open { display: grid; }
+    .mobile-level-dialog { width: min(360px, 100%); max-height: 82dvh; overflow-y: auto; padding: 18px; border-radius: 18px; background: #fff; box-shadow: 0 12px 36px rgba(0,0,0,.2); touch-action: pan-y; }
+    .mobile-level-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .mobile-level-heading h2 { margin: 0; font-size: 20px; font-weight: 500; }
+    #mobileLevelClose { width: 36px; height: 36px; border-radius: 9px; background: #f5f5f5; font-size: 24px; line-height: 1; touch-action: manipulation; }
+    #mobileLevelButtons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .mobile-level-btn { min-height: 48px; padding: 7px 9px; border: 1px solid #e7e3dc; border-radius: 10px; background: #fff; color: #5e5a53; text-align: left; font-size: 13px; line-height: 1.25; touch-action: manipulation; }
+    .mobile-level-btn.active { border-color: #b45309; background: #fef3c7; color: #78350f; }
+    .mobile-level-btn.done::after { content: ' ✓'; color: #15803d; }
+  }
+  @media (max-width: 360px) {
+    #score { font-size: 31px; }
+    #best { font-size: 18px; }
+    .mobile-level-dialog { padding: 14px; }
+    .mobile-level-btn { font-size: 12px; }
+  }
   #hint.hidden { opacity: 0; }
   kbd { font: inherit; font-size: 12px; color: #5a5a5a; background: var(--chip); box-shadow: 0 0 0 1px rgba(0, 0, 0, .07); border-radius: 6px; padding: 3px 8px; line-height: 1.25; }
   @media (hover: none) { .kbd-only { display: none; } }
@@ -156,6 +193,14 @@
   <div class="level-nav-title">点击选择关卡</div>
   <div id="levelButtons"></div>
 </nav>
+<button id="soundToggle" class="sound-toggle" type="button" aria-label="点按开启或测试音效" title="点按开启或测试音效"><span id="soundIcon" aria-hidden="true">🔊</span><span id="soundText">点按试音</span></button>
+<button id="mobileLevelToggle" class="mobile-level-toggle hidden" type="button" aria-expanded="false" aria-controls="mobileLevelMenu">选关　⌄</button>
+<div id="mobileLevelMenu" class="mobile-level-menu hidden" role="dialog" aria-modal="true" aria-label="选择关卡">
+  <section class="mobile-level-dialog">
+    <div class="mobile-level-heading"><h2>选择关卡</h2><button id="mobileLevelClose" type="button" aria-label="关闭选关">×</button></div>
+    <div id="mobileLevelButtons"></div>
+  </section>
+</div>
 <div id="jobLabel" class="hidden">地毯清洁单 1 / 3</div>
 <div id="toolShelf" class="hidden" aria-label="清洁工具"></div>
 <div id="hint" class="hidden"><span>Tap to hop</span><span class="kbd-only">or</span><kbd class="kbd-only">Space</kbd></div>
@@ -845,15 +890,34 @@ function drawPopups(left, right) {
 // Everything is synthesized. Call audio() inside the first tap/key handler (browsers block sound before that).
 // partial() is a pitched blip, hiss() a filtered noise burst; mix a few for each sound.
 
-let actx = null, bus = null, verb = null;
+let actx = null, bus = null, verb = null, master = null, soundEnabled = true;
+function refreshSoundButton() {
+  const button = document.getElementById('soundToggle');
+  if (!button) return;
+  const icon = document.getElementById('soundIcon');
+  const label = document.getElementById('soundText');
+  const running = !!actx && actx.state === 'running';
+  if (icon) icon.textContent = soundEnabled ? '🔊' : '🔇';
+  if (label) label.textContent = !soundEnabled ? '音效关闭' : running ? '音效开启' : '点按试音';
+  button.setAttribute('aria-label', !soundEnabled ? '开启音效' : running ? '关闭音效' : '点按测试并开启音效');
+  button.title = button.getAttribute('aria-label');
+}
+function setSoundGain() {
+  if (!master || !actx) return;
+  master.gain.cancelScheduledValues(actx.currentTime);
+  master.gain.setTargetAtTime(soundEnabled ? 1 : 0, actx.currentTime, .025);
+}
 function audio() {
+  if (actx && actx.state === 'closed') { actx = null; bus = null; verb = null; master = null; }
   if (!actx) {
     try {
       actx = new (window.AudioContext || window.webkitAudioContext)();
       const comp = actx.createDynamicsCompressor();
       comp.threshold.value = -14;
       comp.ratio.value = 4;
-      comp.connect(actx.destination);
+      master = actx.createGain();
+      master.gain.value = soundEnabled ? 1 : 0;
+      comp.connect(master).connect(actx.destination);
       bus = actx.createGain();
       bus.gain.value = 0.9;
       bus.connect(comp);
@@ -870,13 +934,41 @@ function audio() {
       verb = actx.createGain();
       verb.gain.value = 0.16;
       verb.connect(conv).connect(comp);
+      actx.addEventListener('statechange', refreshSoundButton);
     } catch (e) {
       actx = null;
+      bus = null;
+      verb = null;
+      master = null;
     }
   }
-  if (actx && actx.state === 'suspended') {
-    actx.resume();
+  if (actx) {
+    setSoundGain();
+    if (actx.state === 'suspended') {
+      const resumed = actx.resume();
+      if (resumed && typeof resumed.catch === 'function') resumed.catch(refreshSoundButton);
+    }
   }
+  refreshSoundButton();
+  return actx;
+}
+function toggleSound() {
+  if (soundEnabled && actx && actx.state === 'running') {
+    soundEnabled = false;
+    setSoundGain();
+    refreshSoundButton();
+    toast('音效已关闭');
+    return;
+  }
+  soundEnabled = true;
+  const context = audio();
+  if (!context) { refreshSoundButton(); toast('此浏览器暂不支持网页音效'); return; }
+  const resumed = context.resume();
+  Promise.resolve(resumed).then(() => {
+    if (context.state === 'running') { setSoundGain(); SND.test(); toast('音效已开启'); }
+    else toast('浏览器未能开启音效，请尝试用 Safari 打开');
+    refreshSoundButton();
+  }).catch(() => { refreshSoundButton(); toast('音效未能开启，请再点一次试试'); });
 }
 function voice(wet) {
   const g = actx.createGain();
@@ -946,6 +1038,7 @@ function buzz(ms) {
 }
 // A starter set; tune pitches and volumes to the game.
 const SND = {
+  test() { partial(660, 880, .16, .12, 'sine', .12); partial(880, 1175, .18, .09, 'sine', .1, .11); },
   action(phase) {
     if (phase === 'vacuum') { hiss(.11, .075, 'lowpass', 850, 300, .8, .1); partial(96, 72, .09, .035, 'sawtooth', .08); }
     else if (phase === 'preTreat') { hiss(.1, .075, 'highpass', 1450, 900, .8, .1); partial(520, 390, .08, .025, 'sine', .1); }
@@ -1068,13 +1161,15 @@ function setPhase(next){phase=next;if(phase==='scrub'||phase==='scrubBack'){init
 function renderTools(){const shelf=$('toolShelf');if(!shelf)return;const info=PHASE[phase];if(!info){shelf.innerHTML='';return}const items=info.tools||[info.tool];if(!info.tools||!items.includes(selectedTool)||!unlockedTools.has(selectedTool))selectedTool=items.find(id=>unlockedTools.has(id))||items[0];shelf.innerHTML=items.map((id)=>{const locked=!unlockedTools.has(id);return `<button class="tool-btn ${id===selectedTool?'active':''}" type="button" data-tool="${id}" ${locked?'disabled title="完成上一张清洁单后解锁"':''}>${TOOL[id]}${locked?' 🔒':''}</button>`}).join('');shelf.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;if(phase==='flip'){flipRug();return}shelf.querySelectorAll('.tool-btn').forEach(x=>x.classList.toggle('active',x===b));selectedTool=b.dataset.tool;audio();SND.tok(.22)}))}
 let selectedTool='vacuum';let unlockedTools=new Set(Object.keys(TOOL));
 function flipRug(){if(mode!=='play'||phase!=='flip')return;sideBack=true;makeDirt(true);phaseIndex++;phase=phaseList[phaseIndex];popup('翻到背面','这一面还有不同污渍',true,0,RUG.y);kick(45);SND.whoosh();setPhase(phase);updateJobLabel()}
-function renderLevelNav(){const short=['短毛','圆绒','长毛','花瓣','庄园','海岸','皇家','异形'];$('levelButtons').innerHTML=LEVELS.map((item,i)=>'<button class="level-btn '+(i===levelIndex?'active ':'')+(completedLevels.has(i)?'done':'')+'" type="button" data-level="'+i+'" title="第 '+(i+1)+' 关：'+item.name+'" aria-label="第 '+(i+1)+' 关：'+item.name+'"><span class="num">'+String(i+1).padStart(2,'0')+'</span><span>'+short[i]+'</span></button>').join('');$('levelButtons').querySelectorAll('[data-level]').forEach(button=>button.addEventListener('click',()=>{audio();loadLevel(Number(button.dataset.level));SND.whoosh()}))}
-function loadLevel(index){if(index<0||index>=LEVELS.length)return;mode='play';levelIndex=index;sideBack=false;dragging=false;pointer=lastPointer=null;bits.length=0;configureLevel(index);$('overlay').classList.remove('on');$('startCard').classList.remove('show');$('levelCard').classList.remove('show');$('endCard').classList.remove('show');$('hud').classList.remove('hidden');$('hint').classList.remove('hidden');$('toolShelf').classList.remove('hidden');$('jobLabel').classList.remove('hidden');$('levelNav').classList.remove('hidden');renderLevelNav();updateHud()}
+function setMobileMenu(open){const menu=$('mobileLevelMenu');if(!menu)return;menu.classList.toggle('hidden',!open);menu.classList.toggle('open',open);$('mobileLevelToggle').setAttribute('aria-expanded',String(open));if(open)$('jobLabel').classList.add('hidden');else if(mode==='play')$('jobLabel').classList.remove('hidden')}
+function setLevelNavVisible(visible,openMobileMenu=false){$('levelNav').classList.toggle('hidden',!visible);$('mobileLevelToggle').classList.toggle('hidden',!visible);if(!visible||!openMobileMenu)setMobileMenu(false);if(visible&&openMobileMenu)setMobileMenu(true)}
+function renderLevelNav(){const short=['短毛','圆绒','长毛','花瓣','庄园','海岸','皇家','异形'];$('levelButtons').innerHTML=LEVELS.map((item,i)=>'<button class="level-btn '+(i===levelIndex?'active ':'')+(completedLevels.has(i)?'done':'')+'" type="button" data-level="'+i+'" title="第 '+(i+1)+' 关：'+item.name+'" aria-label="第 '+(i+1)+' 关：'+item.name+'"><span class="num">'+String(i+1).padStart(2,'0')+'</span><span>'+short[i]+'</span></button>').join('');$('levelButtons').querySelectorAll('[data-level]').forEach(button=>button.addEventListener('click',()=>{audio();loadLevel(Number(button.dataset.level));SND.whoosh()}));$('mobileLevelButtons').innerHTML=LEVELS.map((item,i)=>'<button class="mobile-level-btn '+(i===levelIndex?'active ':'')+(completedLevels.has(i)?'done':'')+'" type="button" data-mobile-level="'+i+'">'+String(i+1).padStart(2,'0')+' · '+item.name+'</button>').join('');$('mobileLevelButtons').querySelectorAll('[data-mobile-level]').forEach(button=>button.addEventListener('click',()=>{audio();loadLevel(Number(button.dataset.mobileLevel));SND.whoosh()}))}
+function loadLevel(index){if(index<0||index>=LEVELS.length)return;mode='play';levelIndex=index;sideBack=false;dragging=false;pointer=lastPointer=null;bits.length=0;configureLevel(index);$('overlay').classList.remove('on');$('startCard').classList.remove('show');$('levelCard').classList.remove('show');$('endCard').classList.remove('show');$('hud').classList.remove('hidden');$('hint').classList.remove('hidden');$('toolShelf').classList.remove('hidden');$('jobLabel').classList.remove('hidden');setLevelNavVisible(true);renderLevelNav();updateHud()}
 function startGame(){audio();runTime=0;completedLevels=new Set();unlockedTools=new Set(Object.keys(TOOL));randomSeed=(Date.now()^Math.floor(Math.random()*0x7fffffff))>>>0;cleanBurst=0;wrongToolCooldown=0;selectedTool='vacuum';loadLevel(0)}
-function finishGame(){if(mode!=='play')return;mode='over';dragging=false;score=100;life.games++;life.totalClean+=100;const isBest=100>life.best;life.best=100;store.set('life',life);lastResult={score,isBest,chain:LEVELS.length,time:runTime};window.__lastRun={score,time:runTime,levels:LEVELS.length};SND.perfect();setTimeout(()=>{$('endScore').textContent=LEVELS.length+' / '+LEVELS.length;$('endBest').textContent='100%';$('endChip').style.display=isBest?'':'none';$('endFoot').innerHTML=LEVELS.map(x=>x.name).join(' · ')+'<br>'+lifetimeLine();$('startCard').classList.remove('show');$('levelCard').classList.remove('show');$('endCard').classList.add('show');$('overlay').classList.add('on');$('hud').classList.add('hidden');$('hint').classList.add('hidden');$('toolShelf').classList.add('hidden');$('jobLabel').classList.add('hidden');$('levelNav').classList.add('hidden')},500)}
-function showLevelChooser(){mode='select';dragging=false;$('overlay').classList.remove('on');$('levelCard').classList.remove('show');$('levelNav').classList.remove('hidden');$('hud').classList.add('hidden');$('hint').classList.add('hidden');$('toolShelf').classList.add('hidden');$('jobLabel').classList.add('hidden');toast('点击左侧关卡开始挑战')}
+function finishGame(){if(mode!=='play')return;mode='over';dragging=false;score=100;life.games++;life.totalClean+=100;const isBest=100>life.best;life.best=100;store.set('life',life);lastResult={score,isBest,chain:LEVELS.length,time:runTime};window.__lastRun={score,time:runTime,levels:LEVELS.length};SND.perfect();setTimeout(()=>{$('endScore').textContent=LEVELS.length+' / '+LEVELS.length;$('endBest').textContent='100%';$('endChip').style.display=isBest?'':'none';$('endFoot').innerHTML=LEVELS.map(x=>x.name).join(' · ')+'<br>'+lifetimeLine();$('startCard').classList.remove('show');$('levelCard').classList.remove('show');$('endCard').classList.add('show');$('overlay').classList.add('on');$('hud').classList.add('hidden');$('hint').classList.add('hidden');$('toolShelf').classList.add('hidden');$('jobLabel').classList.add('hidden');setLevelNavVisible(false)},500)}
+function showLevelChooser(){mode='select';dragging=false;$('overlay').classList.remove('on');$('levelCard').classList.remove('show');$('hud').classList.add('hidden');$('hint').classList.add('hidden');$('toolShelf').classList.add('hidden');$('jobLabel').classList.add('hidden');setLevelNavVisible(true,true);toast(matchMedia('(max-width: 480px)').matches?'选择要挑战的关卡':'点击左侧关卡开始挑战')}
 function nextLevel(){if(levelIndex+1<LEVELS.length){popup('第 '+(levelIndex+2)+' / '+LEVELS.length+' 关',LEVELS[levelIndex+1].name,true,0,RUG.y-20);loadLevel(levelIndex+1);SND.whoosh()}else showLevelChooser()}
-function showLevelComplete(){completedLevels.add(levelIndex);renderLevelNav();if(completedLevels.size===LEVELS.length){finishGame();return}mode='levelComplete';dragging=false;$('levelCompleteTitle').textContent='第 '+(levelIndex+1)+' 关清洁完成';$('levelCompleteCount').textContent='已完成 '+completedLevels.size+' / '+LEVELS.length+' 关';$('levelCompleteInfo').textContent=level.name+'已经洗净。休息一下，准备好后再继续下一关。';$('levelNextBtn').textContent=levelIndex+1<LEVELS.length?'下一关：'+LEVELS[levelIndex+1].name+' →':'返回选关';$('levelNextBtn').onclick=()=>nextLevel();$('levelReplayBtn').onclick=()=>loadLevel(levelIndex);$('levelChooseBtn').onclick=showLevelChooser;$('startCard').classList.remove('show');$('endCard').classList.remove('show');$('levelCard').classList.add('show');$('overlay').classList.add('on');$('hud').classList.add('hidden');$('hint').classList.add('hidden');$('toolShelf').classList.add('hidden');$('jobLabel').classList.add('hidden');if(BOT){const completed=levelIndex;setTimeout(()=>{if(mode==='levelComplete'&&levelIndex===completed)nextLevel()},350)}}
+function showLevelComplete(){completedLevels.add(levelIndex);renderLevelNav();if(completedLevels.size===LEVELS.length){finishGame();return}mode='levelComplete';dragging=false;$('levelCompleteTitle').textContent='第 '+(levelIndex+1)+' 关清洁完成';$('levelCompleteCount').textContent='已完成 '+completedLevels.size+' / '+LEVELS.length+' 关';$('levelCompleteInfo').textContent=level.name+'已经洗净。休息一下，准备好后再继续下一关。';$('levelNextBtn').textContent=levelIndex+1<LEVELS.length?'下一关：'+LEVELS[levelIndex+1].name+' →':'返回选关';$('levelNextBtn').onclick=()=>nextLevel();$('levelReplayBtn').onclick=()=>loadLevel(levelIndex);$('levelChooseBtn').onclick=showLevelChooser;$('startCard').classList.remove('show');$('endCard').classList.remove('show');$('levelCard').classList.add('show');$('overlay').classList.add('on');$('hud').classList.add('hidden');$('hint').classList.add('hidden');$('toolShelf').classList.add('hidden');$('jobLabel').classList.add('hidden');setLevelNavVisible(false);if(BOT){const completed=levelIndex;setTimeout(()=>{if(mode==='levelComplete'&&levelIndex===completed)nextLevel()},350)}}
 function scrubPoint(wx,wy){const gx=(wx-RUG.x)/RUG.w*COLS-.5,gy=(wy-RUG.y)/RUG.h*ROWS,rx=BRUSH_R/RUG.w*COLS,ry=BRUSH_R/RUG.h*ROWS;let changed=0,removed=0;
  for(let y=Math.max(0,Math.floor(gy-ry));y<=Math.min(ROWS-1,Math.ceil(gy+ry));y++)for(let x=Math.max(0,Math.floor(gx-rx));x<=Math.min(COLS-1,Math.ceil(gx+rx));x++){if(!inside[y]?.[x])continue;const dx=(x-gx)/rx,dy=(y-gy)/ry,d=Math.hypot(dx,dy);if(d>=1)continue;const p=1-d*.35;
   if(phase==='vacuum'||phase==='vacuumBack'){dustLayer[y][x]=Math.max(0,dustLayer[y][x]-.48*p);if(['hair','dust'].includes(dirtType[y][x])&&dirt[y][x]>.02){removed=Math.min(dirt[y][x],.5*p);dirt[y][x]-=removed;}}
@@ -1093,7 +1188,8 @@ cv.addEventListener('pointerdown',e=>{if(mode!=='play'||phase==='flip')return;e.
 cv.addEventListener('pointermove',e=>{if(mode!=='play'||!dragging)return;e.preventDefault();pointer=screenWorld(e);const amt=scrubSegment(lastPointer,pointer);if(pointer&&phase.startsWith('scrub')&&amt<.003&&wrongToolCooldown<=0){const q=toGrid(pointer[0],pointer[1]);if(q&&dirt[q.y][q.x]>.08&&foam[q.y][q.x]>.2&&selectedTool!==(STAIN[dirtType[q.y][q.x]]?.tool)){toast(`${STAIN[dirtType[q.y][q.x]].name}渍试试${TOOL[STAIN[dirtType[q.y][q.x]].tool]}`);wrongToolCooldown=1.4}}lastPointer=pointer});
 function toGrid(wx,wy){const x=Math.floor((wx-RUG.x)/RUG.w*COLS),y=Math.floor((wy-RUG.y)/RUG.h*ROWS);return x>=0&&x<COLS&&y>=0&&y<ROWS&&inside[y][x]?{x,y}:null}
 function liftBrush(){dragging=false;lastPointer=null}cv.addEventListener('pointerup',liftBrush);cv.addEventListener('pointercancel',liftBrush);cv.addEventListener('lostpointercapture',liftBrush);
-addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){if(mode!=='play'){e.preventDefault();startGame()}}});addEventListener('contextmenu',e=>e.preventDefault());$('playBtn').addEventListener('click',startGame);$('againBtn').addEventListener('click',startGame);$('shareBtn').addEventListener('click',()=>share(lastResult));
+$('mobileLevelToggle').addEventListener('click',()=>{audio();setMobileMenu($('mobileLevelMenu').classList.contains('hidden'))});$('mobileLevelClose').addEventListener('click',()=>setMobileMenu(false));$('mobileLevelMenu').addEventListener('click',e=>{if(e.target===$('mobileLevelMenu'))setMobileMenu(false)});$('soundToggle').addEventListener('click',toggleSound);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&soundEnabled&&actx&&actx.state==='suspended')audio()});window.addEventListener('pageshow',()=>{if(soundEnabled&&actx&&actx.state==='suspended')audio()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mobileLevelMenu').classList.contains('hidden')){setMobileMenu(false);return}if(e.code==='Space'||e.code==='Enter'){if(mode!=='play'){e.preventDefault();startGame()}}});addEventListener('contextmenu',e=>e.preventDefault());$('playBtn').addEventListener('click',startGame);$('againBtn').addEventListener('click',startGame);$('shareBtn').addEventListener('click',()=>share(lastResult));
 function bot(dt){if(botWait>0){botWait-=dt;return}if(phase==='flip'){flipRug();return}if(phaseProgress()>.82){const target=botTargetCell();if(target){if(phase==='scrub'||phase==='scrubBack'){selectedTool=STAIN[dirtType[target.y][target.x]]?.tool||'rotary';toolShelf.querySelectorAll('.tool-btn').forEach(b=>b.classList.toggle('active',b.dataset.tool===selectedTool))}const tx=RUG.x+(target.x+.5)*RUG.w/COLS,ty=RUG.y+(target.y+.5)*RUG.h/ROWS;pointer=[tx,ty];botX=tx;botY=ty;lastBot=pointer;scrubPoint(tx,ty);return}}if(phase==='scrub'||phase==='scrubBack'){const q=toGrid(botX,botY);if(q&&dirt[q.y][q.x]>.02)selectedTool=STAIN[dirtType[q.y][q.x]]?.tool||'rotary';$('toolShelf').querySelectorAll('.tool-btn').forEach(b=>b.classList.toggle('active',b.dataset.tool===selectedTool))}if(!lastBot)lastBot=[botX,botY];const left=RUG.x+BRUSH_R*.48,right=RUG.x+RUG.w-BRUSH_R*.48;botX+=botDir*950*dt;botX=clamp(botX,left,right);const cur=[botX,botY];pointer=cur;scrubSegment(lastBot,cur);lastBot=cur;if((botDir>0&&botX>=right)||(botDir<0&&botX<=left)){botDir*=-1;botRow++;botY=RUG.y+BRUSH_R*.5+(botRow%12)*(RUG.h-BRUSH_R)/11;lastBot=[botX,botY];botWait=.025}}
 function botTargetCell(){for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inside[y][x]){if((phase==='vacuum'||phase==='vacuumBack')&&(dustLayer[y][x]>.08||(['hair','dust'].includes(dirtType[y][x])&&dirt[y][x]>.045)))return{x,y};if((phase==='preTreat'||phase==='preTreatBack')&&['oil','wine'].includes(dirtType[y][x])&&foam[y][x]<=.28)return{x,y};if((phase==='foam'||phase==='foamBack')&&foam[y][x]<.58)return{x,y};if((phase==='scrub'||phase==='scrubBack')&&dirt[y][x]>.045)return{x,y};if((phase==='rinse'||phase==='rinseBack')&&foam[y][x]>.09)return{x,y};if((phase==='extract'||phase==='extractBack')&&wash[y][x]>.12)return{x,y};if(phase==='finish'&&polish[y][x]<.55)return{x,y}}return null}function phaseDone(){if(phase==='vacuum'||phase==='vacuumBack')return vacuumProgress()>=.999;if(phase==='preTreat'||phase==='preTreatBack')return dirt.every((row,y)=>row.every((v,x)=>!inside[y][x]||!['oil','wine'].includes(dirtType[y][x])||foam[y][x]>.28));if(phase==='foam'||phase==='foamBack')return cellCoverage(foam,.58)>.999;if(phase==='scrub'||phase==='scrubBack')return allDirtGone();if(phase==='rinse'||phase==='rinseBack')return allLayerGone(foam,.09);if(phase==='extract'||phase==='extractBack')return allLayerGone(wash,.12);if(phase==='finish')return cellCoverage(polish,.55)>.985;return false}
 function update(dt){clock+=dt;updateFx(dt);wrongToolCooldown=Math.max(0,wrongToolCooldown-dt);toolSoundCooldown=Math.max(0,toolSoundCooldown-dt);if(mode!=='play')return;runTime+=dt;if(BOT)bot(dt);if(phaseDone()){if(phase==='flip'){if(BOT)flipRug()}else if(phaseIndex+1<phaseList.length){phaseIndex++;setPhase(phaseList[phaseIndex]);if(phase==='flip'&&BOT)botWait=.2}else{showLevelComplete();return}}score=Math.floor(phaseProgress()*100);if(score!==lastPct)updateHud()}
@@ -1147,7 +1243,7 @@ function drawBrush(){
 function drawRemainingHint(){if(!(phase==='scrub'||phase==='scrubBack')||cleanPct()<.85||allDirtGone())return;let best=null,bv=.045;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inside[y][x]&&dirt[y][x]>bv){best={x,y};bv=dirt[y][x]}if(!best)return;const x=RUG.x+(best.x+.5)*RUG.w/COLS,y=RUG.y+(best.y+.5)*RUG.h/ROWS,r=5+Math.sin(clock*7)*1.2;ctx.save();ctx.strokeStyle='#ffbf36';ctx.lineWidth=2;ctx.globalAlpha=.95;ctx.beginPath();ctx.arc(x,y,r+2,0,Math.PI*2);ctx.stroke();ctx.fillStyle='rgba(255,191,54,.18)';ctx.beginPath();ctx.arc(x,y,r+2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff8db';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,r-1,0,Math.PI*2);ctx.stroke();ctx.restore()}
 function render(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(dpr*cam.s,0,0,dpr*cam.s,dpr*cam.x,dpr*(cam.y+shake));const left=toWorld(0,0)[0],right=toWorld(cw,0)[0];drawGround(left-20,right+20);drawCarpet();drawRemainingHint();drawBrush();drawBits();drawPopups(left,right)}
 function shareCanvas(res){const prev=ctx,c=document.createElement('canvas');c.width=1080;c.height=1350;ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,1080,1350);ctx.fillStyle=COL.dot;for(let y=18;y<1350;y+=36)for(let x=18;x<1080;x+=36){ctx.beginPath();ctx.arc(x,y,1.5,0,7);ctx.fill()}ctx.fillStyle=COL.ink;ctx.font='400 42px "Balsamiq Sans",sans-serif';ctx.fillText('一刷焕新 · 八关挑战',80,120);ctx.font='400 180px "Balsamiq Sans",sans-serif';ctx.fillText('8 / 8',75,350);ctx.fillStyle=COL.muted;ctx.font='400 30px "Balsamiq Sans",sans-serif';ctx.fillText('清洗正反面 · 恢复地毯原本花纹',82,415);ctx.save();ctx.translate(540,820);ctx.scale(2.1,2.1);ctx.translate(-RUG.x-RUG.w/2,-RUG.y-RUG.h/2);drawCarpet();ctx.restore();ctx.fillStyle=COL.faint;ctx.font='400 26px "Balsamiq Sans",sans-serif';ctx.fillText(GAME.toUpperCase(),82,1235);ctx=prev;return c}
-function resize(){fitView();cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr)}addEventListener('resize',resize);resize();window.__freeze=Q.has('still');makeDirt();$('startFoot').innerHTML=lifetimeLine();$('startCard').querySelector('.title').textContent=GAME;$('startCard').querySelector('.keys').innerHTML='<kbd>拖动</kbd>使用全套工具闯过八关，第三至第八关要翻面清洗';$('startCard').querySelector('.tag').textContent='八关逐渐加难：短毛毯、圆绒毯、长毛毯、花瓣羊毛毯、庄园厚绒毯、海岸线大毯、皇家宴会毯和不规则拼花毯。清洁后，地毯原本的颜色与花纹会逐渐显露。';$('playBtn').querySelector('span').textContent='开始闯关';$('playBtn').querySelector('kbd').textContent='Space';$('hint').innerHTML='<span>先吸走灰尘和宠物毛</span>';$('score').nextElementSibling.textContent='吸尘除毛';$('best').nextElementSibling.textContent='最佳';$('endCard').querySelector('.row .label').textContent='八关全部清洁完成';$('endScore').nextElementSibling.textContent='完成关卡';$('endBest').nextElementSibling.textContent='最佳';$('againBtn').querySelector('span').textContent='再挑战一次';$('shareBtn').setAttribute('aria-label','保存清洁成绩卡');$('shareBtn').title='保存清洁成绩卡';$('jobLabel').classList.add('hidden');$('toolShelf').classList.add('hidden');$('hint').classList.remove('hidden');
+function resize(){fitView();cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr)}addEventListener('resize',resize);resize();window.__freeze=Q.has('still');makeDirt();$('startFoot').innerHTML=lifetimeLine();$('startCard').querySelector('.title').textContent=GAME;$('startCard').querySelector('.keys').innerHTML='<kbd>拖动</kbd>使用全套工具闯过八关，第三至第八关要翻面清洗';$('startCard').querySelector('.tag').textContent='八关逐渐加难：短毛毯、圆绒毯、长毛毯、花瓣羊毛毯、庄园厚绒毯、海岸线大毯、皇家宴会毯和不规则拼花毯。清洁后，地毯原本的颜色与花纹会逐渐显露。';$('playBtn').querySelector('span').textContent='开始闯关';$('playBtn').querySelector('kbd').textContent='Space';$('hint').innerHTML='<span>先吸走灰尘和宠物毛</span>';$('score').nextElementSibling.textContent='吸尘除毛';$('best').nextElementSibling.textContent='最佳';$('endCard').querySelector('.row .label').textContent='八关全部清洁完成';$('endScore').nextElementSibling.textContent='完成关卡';$('endBest').nextElementSibling.textContent='最佳';$('againBtn').querySelector('span').textContent='再挑战一次';$('shareBtn').setAttribute('aria-label','保存清洁成绩卡');$('shareBtn').title='保存清洁成绩卡';$('jobLabel').classList.add('hidden');$('toolShelf').classList.add('hidden');$('hint').classList.remove('hidden');refreshSoundButton();
 let toastTimer = 0;
 function toast(msg) {
   const t = $('toast');
