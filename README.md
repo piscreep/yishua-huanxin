@@ -1,11 +1,4 @@
-<img width="2463" height="1164" alt="image" src="https://github.com/user-attachments/assets/ac6208a2-c27c-411d-947b-f5ce5ad888c1" /># 一刷焕新
-
 一个可在电脑和手机浏览器游玩的地毯清洁小游戏《一刷焕新》：使用不同工具清理八种地毯，部分关卡需要翻面，清洁后可以看到地毯原本的颜色与纹样。手机端提供独立的关卡选择面板和音效开关。
-<img width="716" height="838" alt="image" src="https://github.com/user-attachments/assets/9581a0dd-c36e-455c-9cd1-036b5eba7b35" />
-<img width="1801" height="1206" alt="image" src="https://github.com/user-attachments/assets/66c0638f-3218-45d6-bf92-ea90b5dc094e" />
-<img width="1905" height="1220" alt="image" src="https://github.com/user-attachments/assets/a6f94238-9f8f-455d-8c7d-0f0b5a429fbd" />
-<img width="1011" height="1020" alt="image" src="https://github.com/user-attachments/assets/dc548c10-16a5-4e74-8400-44353da6595e" />
-<img width="1085" height="1217" alt="image" src="https://github.com/user-attachments/assets/126dfc0f-8e58-4194-8eb6-944a67d575dd" />
 
 ## 本地预览
 
