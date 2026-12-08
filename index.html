@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>一刷焕新</title>
+
+<style>
+  :root {
+    --paper: #ffffff;
+    --card: #ffffff;
+    --ink: #1f2329;
+    --muted: #7a7a7a;
+    --soft: #a3a3a3;
+    --faint: #d4d4d4;
+    --line: #ededed;
+    --dot: rgba(31, 41, 55, .13);
+    --chip: #f5f5f5;
+    --ring: rgba(0, 0, 0, .06);
+    --butter: #fde68a;
+    --butter-hi: #fcd34d;
+    --butter-soft: #fef3c7;
+    --umber: #78350f;
+    --amber: #b45309;
+    --font: 'Balsamiq Sans', 'Comic Sans MS', ui-rounded, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; color: var(--ink); overflow: hidden;
+    background-color: var(--paper);
+    background-image: radial-gradient(circle, var(--dot) 0.8px, transparent 1px);
+    background-size: 24px 24px; background-position: 12px 12px;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    font-family: var(--font); font-weight: 400;
+  }
+  h1, b, strong { font-weight: 400; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; outline: none; padding: 0; }
+  .panel { background: var(--card); border-radius: 14px; box-shadow: 0 0 0 1px var(--ring), 0 2px 8px rgba(0, 0, 0, .04), 0 1px 2px rgba(0, 0, 0, .03); }
+  .label { font-size: 13px; color: var(--muted); line-height: 1.2; }
+
+  #hud {
+    position: fixed; left: 0; top: 0;
+    padding: calc(env(safe-area-inset-top, 0px) + 20px) 0 0 max(20px, env(safe-area-inset-left, 0px));
+    pointer-events: none; transition: opacity .35s ease;
+  }
+  #hud.hidden { opacity: 0; }
+  .board { padding: 14px 18px; display: flex; align-items: flex-end; gap: 28px; }
+  .stat .label { margin-top: 6px; }
+  #score { font-size: 44px; line-height: .85; font-variant-numeric: tabular-nums; display: inline-block; transform-origin: left bottom; }
+  #score.bump { animation: bump .35s ease; }
+  @keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  #best { font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+  #hint {
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); transform: translateX(-50%);
+    font-size: 14.5px; color: var(--muted); white-space: nowrap; pointer-events: none; transition: opacity .4s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  #toolShelf { position: fixed; z-index: 4; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 62px); transform: translateX(-50%); display: flex; gap: 7px; max-width: calc(100vw - 24px); padding: 7px; border: 1px solid #ece8df; border-radius: 14px; background: rgba(255,255,255,.96); box-shadow: 0 3px 14px rgba(50,40,20,.1); }
+  #toolShelf.hidden { display: none; }
+  .tool-btn { min-width: 76px; height: 42px; padding: 0 10px; border: 1px solid #e7e3dc; border-radius: 10px; background: #fff; color: #5e5a53; font-size: 13px; white-space: nowrap; touch-action: manipulation; }
+  .tool-btn.active { border-color: #b45309; background: #fef3c7; color: #78350f; box-shadow: inset 0 0 0 1px rgba(180,83,9,.12); }
+  .tool-btn:active { transform: scale(.97); }
+  .tool-btn:disabled { opacity: .48; filter: grayscale(.6); cursor: not-allowed; }
+  #levelNav { position: fixed; z-index: 4; left: max(12px, env(safe-area-inset-left, 0px)); top: 50%; transform: translateY(-50%); width: 124px; max-height: 72vh; overflow-y: auto; padding: 8px; border: 1px solid #ece8df; border-radius: 14px; background: rgba(255,255,255,.96); box-shadow: 0 3px 14px rgba(50,40,20,.1); }
+  #levelNav.hidden { display: none; }
+  .level-nav-title { padding: 2px 3px 7px; color: var(--muted); font-size: 12px; text-align: center; }
+  #levelButtons { display: grid; gap: 5px; }
+  .level-btn { display: flex; align-items: center; gap: 6px; min-height: 31px; padding: 0 7px; border: 1px solid #ece8df; border-radius: 8px; background: #fff; color: #5e5a53; font-size: 12px; text-align: left; white-space: nowrap; touch-action: manipulation; }
+  .level-btn .num { color: #9b9285; font-variant-numeric: tabular-nums; }
+  .level-btn.active { border-color: #b45309; background: #fef3c7; color: #78350f; }
+  .level-btn.done .num { color: #15803d; }
+  .level-btn:active { transform: scale(.97); }
+  #jobLabel { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 18px); transform: translateX(-50%); z-index: 2; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.88); color: #6f685e; font-size: 13px; white-space: nowrap; pointer-events:none; }
+  #jobLabel.hidden { display:none; }
+  @media (max-width: 480px) {
+    #levelNav { left: max(4px, env(safe-area-inset-left, 0px)); width: 42px; padding: 4px; max-height: 62vh; }
+    .level-nav-title { font-size: 9px; padding-bottom: 4px; }
+    .level-btn { justify-content: center; min-height: 29px; padding: 0 2px; font-size: 0; }
+    .level-btn .num { font-size: 11px; }
+  }  @media (max-width: 420px) { #toolShelf { gap: 4px; padding: 5px; bottom: calc(env(safe-area-inset-bottom, 0px) + 58px); } .tool-btn { min-width: 0; flex: 1; height: 40px; padding: 0 7px; font-size: 12px; } #jobLabel { top: calc(env(safe-area-inset-top, 0px) + 102px); } #hint { font-size: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); } }
+  #hint.hidden { opacity: 0; }
+  kbd { font: inherit; font-size: 12px; color: #5a5a5a; background: var(--chip); box-shadow: 0 0 0 1px rgba(0, 0, 0, .07); border-radius: 6px; padding: 3px 8px; line-height: 1.25; }
+  @media (hover: none) { .kbd-only { display: none; } }
+
+  #overlay {
+    z-index: 5;
+    position: fixed; inset: 0; display: grid; place-items: center; padding: 20px;
+    background: rgba(20, 22, 26, .24);
+    opacity: 0; pointer-events: none; transition: opacity .3s ease; overflow-y: auto;
+  }
+  #overlay.on { opacity: 1; pointer-events: auto; }
+  .card {
+    width: min(360px, 100%); background: var(--card); border-radius: 18px; padding: 28px;
+    transform: translateY(12px); transition: transform .35s cubic-bezier(.2, .9, .3, 1); display: none;
+  }
+  #overlay.on .card.show { transform: none; }
+  .card.show { display: block; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .logo { width: 46px; height: 46px; border-radius: 12px; background: #262626; display: grid; place-items: center; margin-bottom: 20px; }
+  .logo svg { width: 26px; height: 26px; }
+  .title { font-size: 32px; line-height: 1; margin: 0; }
+  .keys { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; margin: 18px 0 10px; }
+  .tag { color: var(--muted); font-size: 15px; line-height: 1.5; margin: 0 0 26px; }
+  .chip { display: inline-flex; align-items: center; font-size: 13px; padding: 3px 9px; border-radius: 7px; background: var(--butter); color: var(--umber); white-space: nowrap; }
+  .actions { display: flex; gap: 10px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 50px; border-radius: 12px; font-size: 17px; transition: transform .12s, background .2s; }
+  .btn:active { transform: scale(.98); }
+  .btn.primary { flex: 1; background: var(--butter); color: var(--umber); box-shadow: 0 0 0 1px rgba(180, 83, 9, .2), 0 2px 8px rgba(0, 0, 0, .04); }
+  .btn.primary kbd { background: rgba(255, 255, 255, .55); color: #92400e; box-shadow: none; }
+  .btn.ghost { width: 50px; flex: none; background: var(--chip); box-shadow: 0 0 0 1px rgba(0, 0, 0, .05); }
+  @media (hover: hover) {
+    .btn.primary:hover { background: var(--butter-hi); }
+    .btn.ghost:hover { background: #ececec; }
+  }
+  .btn svg { width: 19px; height: 19px; }
+  .foot { text-align: center; color: var(--soft); font-size: 13px; line-height: 1.5; margin-top: 22px; }
+  .foot:empty { display: none; }
+  .exit { display: block; width: fit-content; margin: 18px auto 0; font-size: 14px; color: var(--soft); text-decoration: none; }
+  @media (hover: hover) { .exit:hover { color: var(--ink); } }
+  .result { display: flex; align-items: flex-end; gap: 36px; margin: 22px 0 28px; }
+  .result .label { margin-top: 8px; }
+  #endScore { font-size: 72px; line-height: .8; font-variant-numeric: tabular-nums; display: block; }
+  #endBest { font-size: 32px; line-height: .9; font-variant-numeric: tabular-nums; }
+  #toast {
+    z-index: 6;
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); transform: translate(-50%, 20px);
+    background: #262626; color: #fff; font-size: 14px; padding: 10px 16px; border-radius: 10px;
+    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; white-space: nowrap;
+  }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .back { position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 22px); right: max(20px, env(safe-area-inset-right, 0px)); font-size: 14px; color: var(--soft); text-decoration: none; }
+  .back:hover { color: var(--ink); }
+  @media (max-width: 420px) {
+    #hud { padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 14px); }
+    .board { padding: 12px 14px; }
+    #score { font-size: 38px; }
+    .back { top: calc(env(safe-area-inset-top, 0px) + 16px); right: max(14px, env(safe-area-inset-right, 0px)); font-size: 13px; }
+  }
+</style>
+<link rel="icon" type="image/webp" href="./cover.webp">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+
+<div id="hud" class="hidden">
+  <div class="board panel">
+    <div class="stat"><div id="score">0%</div><div class="label">本阶段</div></div>
+    <div class="stat"><div id="best">0%</div><div class="label">最佳</div></div>
+  </div>
+</div>
+
+<nav id="levelNav" class="hidden" aria-label="选择关卡">
+  <div class="level-nav-title">点击选择关卡</div>
+  <div id="levelButtons"></div>
+</nav>
+<div id="jobLabel" class="hidden">地毯清洁单 1 / 3</div>
+<div id="toolShelf" class="hidden" aria-label="清洁工具"></div>
+<div id="hint" class="hidden"><span>Tap to hop</span><span class="kbd-only">or</span><kbd class="kbd-only">Space</kbd></div>
+
+<div id="overlay" class="on">
+  <div class="card show" id="startCard">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2" fill="#fff"/><path d="M12 7.5v6M12 13.5l-3 5M12 13.5l3 5M12 9.5l-3.5 2M12 9.5l3.5 2"/></svg></div>
+    <h1 class="title">Keep hopping</h1>
+    <div class="keys"><kbd>拖动</kbd>泡沫覆盖 → 刷净污渍 → 清水冲洗</div>
+    <p class="tag">三步都完成才算清洁结束：先给整张地毯打泡沫，再把所有污渍刷掉，最后冲净泡沫。</p>
+    <div class="actions">
+      <button class="btn primary" id="playBtn"><span>Play</span><kbd class="kbd-only">Space</kbd></button>
+    </div>
+    <div class="foot" id="startFoot"></div>
+    
+  </div>
+  <div class="card" id="levelCard">
+    <div class="row">
+      <div class="label" id="levelCompleteTitle">本关清洁完成</div>
+      <span class="chip" id="levelCompleteCount">1 / 8</span>
+    </div>
+    <p class="tag" id="levelCompleteInfo" style="margin-top:18px">这一关已经全部洗净，可以稍作休息再继续。</p>
+    <div class="actions">
+      <button class="btn primary" id="levelNextBtn">下一关 →</button>
+    </div>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn ghost" style="flex:1;width:auto" id="levelReplayBtn">重玩本关</button>
+      <button class="btn ghost" style="flex:1;width:auto" id="levelChooseBtn">选择关卡</button>
+    </div>
+  </div>
+  <div class="card" id="endCard">
+    <div class="row">
+      <div class="label">清洁完成</div>
+      <span class="chip" id="endChip" style="display:none">新纪录</span>
+    </div>
+    <div class="result">
+      <div><span id="endScore">0</span><div class="label">Hops</div></div>
+      <div><div id="endBest">0</div><div class="label">Best</div></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="againBtn"><span>再接一单</span><kbd class="kbd-only">Space</kbd></button>
+      <button class="btn ghost" id="shareBtn" aria-label="Download image" title="Download image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></button>
+    </div>
+    <div class="foot" id="endFoot"></div>
+    
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const SLUG = 'rug-cleaner';
+const GAME = '一刷焕新';
+const COL = { bg: '#ffffff', ink: '#141414', fig: '#141414', muted: '#737373', faint: '#d4d4d4', butter: '#fde68a', accent: '#b45309', dot: 'rgba(31,41,55,0.13)' };
+const cv = document.getElementById('c');
+let ctx = cv.getContext('2d');
+
+// Shared building blocks, copied from references/snippets.js. Keep what you use, delete the rest.
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+
+const lerp = (a, b, k) => a + (b - a) * k;
+const lerp2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const EASE = {
+  io: (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2),
+  in: (k) => k * k,
+  out: (k) => 1 - (1 - k) * (1 - k),
+  lin: (k) => k,
+  soft: (k) => 0.5 - Math.cos(Math.PI * k) / 2,
+};
+
+function mulberry(a) {
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ── Fitting the world to any screen ────────────────────────────────────────
+// Design the game in fixed world units (a VIEW box), then scale it to fit the screen, leaving room for the HUD.
+// Draw with ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * cam.x, dpr * cam.y) and world coordinates.
+// Portrait phones can't fit the whole width at a readable size, so they show at least minW world units
+// centred on focusX (put the action there), and things off to the side scroll or roll into view.
+
+const VIEW = { x0: -260, x1: 260, y0: -360, y1: 20, minW: 370, focusX: 0 };
+let dpr = 1, cw = 0, ch = 0, cam = { s: 1, x: 0, y: 0 };
+
+function fitView() {
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cw = innerWidth;
+  ch = innerHeight;
+  const narrow = cw < ch;
+  const top = narrow ? 150 : 110;
+  const bottom = 64;
+  const vw = VIEW.x1 - VIEW.x0, vh = VIEW.y1 - VIEW.y0;
+  const fitH = (ch - top - bottom) / vh;
+  const s = narrow ? Math.min(fitH, cw / VIEW.minW, 1.75) : Math.min((cw - 120) / vw, fitH, 1.75);
+  const centre = narrow ? VIEW.focusX : (VIEW.x0 + VIEW.x1) / 2;
+  cam = {
+    s,
+    x: cw / 2 - centre * s,
+    y: top + (ch - top - bottom - vh * s) * (narrow ? 0.85 : 0.6) - VIEW.y0 * s,
+  };
+}
+function toWorld(px, py) {
+  return [(px - cam.x) / cam.s, (py - cam.y) / cam.s];
+}
+
+// ── Stick figure ───────────────────────────────────────────────────────────
+// Poses are joint positions in figure space: facing right, feet near y = -8, head near y = -121.
+// Draw at (x, groundY + 8) so the feet touch the ground. Needs: Helpers, strokePath, COL.fig.
+// Make new poses with mk({...}) by moving a few joints of BASE; play them with an Actor.
+
+const THIGH = 30, SHIN = 30, UARM = 21, FARM = 21;
+const LIMB = 5, ARM = 4.2, TORSO = 8.5, HEAD_R = 7.8, FAR = '#9a9a9a';
+const BASE = {
+  face: 1,
+  head: [0, -121], chest: [0, -96], hip: [0, -65],
+  fF: [1, -8], fB: [-4, -8], kF: [22, -38], kB: [10, -38],
+  hF: [3, -57], hB: [-1, -57], eF: [-6, -78], eB: [-6, -78],
+};
+const mk = (o, base = BASE) => Object.assign({}, base, o);
+const P = {};
+P.stand = mk({});
+P.ready = mk({ head: [2, -121], hF: [15, -84], eF: [5, -71], hB: [-4, -56], eB: [-6, -77] });
+P.crouch = mk({ head: [6, -100], chest: [4, -76], hip: [-2, -46], kF: [24, -30], kB: [12, -28], hF: [16, -60], eF: [10, -56], hB: [-8, -52], eB: [-8, -60] });
+P.leap = mk({ head: [4, -124], chest: [2, -99], hip: [0, -68], fF: [14, -30], fB: [-14, -26], kF: [20, -52], kB: [-2, -48], hF: [18, -140], eF: [16, -120], hB: [-14, -134], eB: [-12, -116] });
+P.cheer = mk({ head: [0, -122], chest: [0, -97], hip: [0, -67], hF: [16, -136], eF: [14, -118] });
+P.wince = mk({ head: [-3, -118], chest: [-2, -94], hip: [0, -65], kF: [20, -37], hF: [7, -125], eF: [19, -111], hB: [-7, -125], eB: [-20, -109] });
+P.phew = mk({ head: [-1, -120], chest: [-1, -95], hip: [0, -65], hF: [13, -80], eF: [4, -68], hB: [2, -122], eB: [-14, -106] });
+P.punch = mk({ head: [8, -118], chest: [6, -94], hip: [0, -64], kF: [24, -36], kB: [-8, -34], fF: [18, -8], fB: [-16, -8], hF: [44, -98], eF: [26, -96], hB: [2, -88], eB: [-6, -78] });
+
+const PTS = ['head', 'chest', 'hip', 'fF', 'fB', 'kF', 'kB', 'hF', 'hB', 'eF', 'eB'];
+
+// Joints only bend the way real ones do, in the figure's own facing-right space (y down):
+// an elbow folds the forearm toward the front of the body (ARM_BEND), a knee folds the shin back (KNEE_BEND).
+// Pass the bend as the last argument; the hint then only matters when the limb is almost straight.
+const ARM_BEND = -1, KNEE_BEND = 1;
+function ik(a, b, l1, l2, hint, bend) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  let d = Math.hypot(dx, dy);
+  const base = Math.atan2(dy, dx);
+  // Ease into full extension so a straightening limb's joint doesn't race across the last few units.
+  const L = l1 + l2, soft = L * 0.96;
+  if (d > soft) {
+    d = soft + (L - soft) * (1 - Math.exp(-(d - soft) / (L - soft)));
+  }
+  d = Math.max(Math.abs(l1 - l2) + 0.01, Math.min(L - 0.001, d));
+  const c = Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)));
+  const ang = Math.acos(c);
+  const j1 = [a[0] + l1 * Math.cos(base + ang), a[1] + l1 * Math.sin(base + ang)];
+  const j2 = [a[0] + l1 * Math.cos(base - ang), a[1] + l1 * Math.sin(base - ang)];
+  if (bend) {
+    const side = (j) => (j[0] - a[0]) * (b[1] - j[1]) - (j[1] - a[1]) * (b[0] - j[0]);
+    return Math.sign(side(j1)) === bend ? j1 : j2;
+  }
+  const d1 = Math.hypot(j1[0] - hint[0], j1[1] - hint[1]);
+  const d2 = Math.hypot(j2[0] - hint[0], j2[1] - hint[1]);
+  return d1 < d2 ? j1 : j2;
+}
+function catmull(p0, p1, p2, p3, t) {
+  const t2 = t * t, t3 = t2 * t;
+  return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+}
+function pathPose(list, u) {
+  const n = list.length - 1;
+  const x = Math.min(n - 1e-6, Math.max(0, u * n));
+  const i = Math.floor(x), t = x - i;
+  const a = list[Math.max(0, i - 1)], b = list[i], c = list[i + 1], d = list[Math.min(n, i + 2)];
+  const o = { face: lerp(b.face, c.face, t), hang: lerp(b.hang ?? 1, c.hang ?? 1, t) };
+  for (const k of PTS) {
+    o[k] = [catmull(a[k][0], b[k][0], c[k][0], d[k][0], t), catmull(a[k][1], b[k][1], c[k][1], d[k][1], t)];
+  }
+  return o;
+}
+
+// An Actor plays queued pose steps: actor.push({ pose: P.crouch, d: 0.12 }, { pose: P.leap, d: 0.2, ez: 'out' }).
+// A step can also be { path: [P.a, P.b, P.c], d } for a smooth curve through several poses, or { fn: () => {} } to run code.
+class Actor {
+  constructor(pose) {
+    this.pose = pose || P.ready;
+    this.q = [];
+    this.step = null;
+    this.t = 0;
+    this.id = Math.random().toString(36).slice(2);
+  }
+  push(...steps) {
+    this.q.push(...steps);
+  }
+  clear() {
+    this.q = [];
+    this.step = null;
+  }
+  get idle() {
+    return !this.step && !this.q.length;
+  }
+  update(dt) {
+    for (let guard = 0; guard < 20; guard++) {
+      if (!this.step) {
+        if (!this.q.length) {
+          return;
+        }
+        this.step = this.q.shift();
+        this.t = 0;
+        if (this.step.fn) {
+          const fn = this.step.fn;
+          this.step = null;
+          fn();
+          continue;
+        }
+        const targets = this.step.path || (this.step.pose ? [this.step.pose] : [this.pose]);
+        this.step.list = [this.pose, ...targets];
+      }
+      this.t += dt;
+      const s = this.step;
+      const k = Math.min(1, this.t / s.d);
+      this.pose = pathPose(s.list, (EASE[s.ez] || EASE.soft)(k));
+      if (k < 1) {
+        return;
+      }
+      dt = this.t - s.d;
+      this.step = null;
+    }
+  }
+}
+
+// A back hand resting low under the shoulder hangs from a nearly straight arm, the way a relaxed arm does.
+// Set hang: 0 on a pose when the back hand has to work there (it blends between poses like any number).
+function relax(sh, t, amount) {
+  const dx = t[0] - sh[0], dy = t[1] - sh[1];
+  const d = Math.hypot(dx, dy);
+  const want = (UARM + FARM) * 0.96;
+  if (dy <= 0 || d < 1 || d >= want) {
+    return t;
+  }
+  const w = (amount ?? 1) * Math.min(1, Math.max(0, (dy / d - 0.8) / 0.18));
+  const k = w * w * (3 - 2 * w);
+  const nd = d + (want - d) * k;
+  return [sh[0] + (dx / d) * nd, sh[1] + (dy / d) * nd];
+}
+function reach(a, b, max) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const d = Math.hypot(dx, dy);
+  if (d <= max) {
+    return b;
+  }
+  return [a[0] + (dx / d) * max, a[1] + (dy / d) * max];
+}
+function breathe(p, amt) {
+  if (!amt) {
+    return p;
+  }
+  const o = Object.assign({}, p);
+  const up = (v, k) => [v[0], v[1] - amt * k];
+  o.head = up(p.head, 1);
+  o.chest = up(p.chest, 0.85);
+  o.hF = up(p.hF, 0.6);
+  o.hB = up(p.hB, 0.6);
+  return o;
+}
+const prevJ = {};
+function mirrorJoint(a, b, j) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const L2 = dx * dx + dy * dy || 1;
+  const t = ((j[0] - a[0]) * dx + (j[1] - a[1]) * dy) / L2;
+  const px = a[0] + dx * t, py = a[1] + dy * t;
+  return [2 * px - j[0], 2 * py - j[1]];
+}
+function ikC(key, a, b, l1, l2, hint, bend) {
+  const j = ik(a, b, l1, l2, hint, bend);
+  if (bend) {
+    prevJ[key] = j;
+    return j;
+  }
+  const pj = prevJ[key];
+  if (pj) {
+    const alt = mirrorJoint(a, b, j);
+    const dj = Math.hypot(j[0] - pj[0], j[1] - pj[1]);
+    const da = Math.hypot(alt[0] - pj[0], alt[1] - pj[1]);
+    const dh = Math.hypot(j[0] - hint[0], j[1] - hint[1]) - Math.hypot(alt[0] - hint[0], alt[1] - hint[1]);
+    if (da + 1.5 < dj && Math.abs(dh) < 4) {
+      prevJ[key] = alt;
+      return alt;
+    }
+  }
+  prevJ[key] = j;
+  return j;
+}
+// Figure styles: pick one for the whole game with FIG_STYLE, or per figure with opts.style.
+// See references/figure-styles.png. Poses, props and pnpm game:motion work the same in every style.
+//   classic      solid head, thick torso, grey far limbs: the house hero
+//   doodle       big hollow round head with two line eyes on a thin, even stick body
+//   doodleshirt  doodle in a shirt; opts.shirt sets the colour (team colours, goons in grey)
+//   sketch       hollow wobbly head and thin pen lines that redraw a few times a second
+//   chunky       toy-like: thicker limbs, round mitten hands and little boots
+//   googly       a bigger solid head with googly eyes looking the way the figure faces
+let FIG_STYLE = 'classic';
+const BODY = {
+  classic: { head: 1, arm: 1, leg: 1, torso: TORSO },
+  doodle: { head: 1.75, arm: 1, leg: 0.92, torso: 4.8, hollow: true, sameFar: true, eyes: true },
+  doodleshirt: { head: 1.75, arm: 1, leg: 0.92, torso: 4.8, hollow: true, sameFar: true, eyes: true, shirt: true },
+  sketch: { head: 1.6, arm: 0.78, leg: 0.74, torso: 3.6, hollow: true, sameFar: true, sketch: true },
+  chunky: { head: 1.15, arm: 1.45, leg: 1.45, torso: TORSO * 1.3, mitts: true },
+  googly: { head: 1.6, arm: 1, leg: 1, torso: TORSO, googly: true },
+};
+
+let SK = null;
+function jit(i) {
+  const v = Math.sin((SK ? SK.seed : 0) * 12.9898 + i * 78.233) * 43758.5453;
+  return v - Math.floor(v) - 0.5;
+}
+function sketchStroke(pts, w) {
+  for (let pass = 0; pass < 2; pass++) {
+    ctx.lineWidth = pass ? w * 0.55 : w;
+    ctx.globalAlpha = pass ? 0.55 : 1;
+    ctx.beginPath();
+    for (let s = 0; s < pts.length - 1; s++) {
+      const a = pts[s], b = pts[s + 1];
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+      for (let i = 0; i <= 4; i++) {
+        const t = i / 4;
+        const off = jit(s * 10 + i + pass * 50) * (pass ? 1.6 : 0.9) * Math.sin(t * Math.PI + 0.3);
+        const ext = pass && s === 0 && i === 0 ? -2 : pass && s === pts.length - 2 && i === 4 ? 2 : 0;
+        const px = a[0] + dx * t + nx * off + (dx / L) * ext, py = a[1] + dy * t + ny * off + (dy / L) * ext;
+        if (s === 0 && i === 0) {
+          ctx.moveTo(px, py);
+        } else {
+          ctx.lineTo(px, py);
+        }
+      }
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+// tag ({ limb: 'arm' | 'leg', id }) marks a limb for pnpm game:motion, which checks every tagged limb by id.
+function strokePath(pts, w, col, tag) {
+  ctx.strokeStyle = col;
+  ctx.lineWidth = w;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (SK) {
+    sketchStroke(pts, w);
+    return;
+  }
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) {
+    ctx.lineTo(pts[i][0], pts[i][1]);
+  }
+  ctx.stroke();
+}
+function figFill(fill, lw, stroke) {
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  ctx.lineWidth = lw;
+  ctx.strokeStyle = stroke;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+}
+function figSeg(a, b, w, col) {
+  ctx.strokeStyle = col;
+  ctx.lineWidth = w;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(a[0], a[1]);
+  ctx.lineTo(b[0], b[1]);
+  ctx.stroke();
+}
+function drawShirt(p, u, n, J, fill) {
+  const c = p.chest, h = p.hip;
+  const pt = (b, side, w, along) => [b[0] + n[0] * side * w + u[0] * along, b[1] + n[1] * side * w + u[1] * along];
+  ctx.beginPath();
+  const q = [pt(c, 1, 6.5, 1), pt(c, -1, 6.5, 1), pt(h, -1, 9.5, -8), pt(h, 1, 9.5, -8)];
+  ctx.moveTo(q[0][0], q[0][1]);
+  for (const v of q.slice(1)) {
+    ctx.lineTo(v[0], v[1]);
+  }
+  ctx.closePath();
+  figFill(fill, 2 * J.m, J.ink);
+  figSeg(pt(h, 1, 8, 6), pt(h, -1, 8, 6), 2 * J.m, J.ink);
+}
+function drawMitt(h, col, m) {
+  ctx.beginPath();
+  ctx.arc(h[0], h[1], 4.8, 0, Math.PI * 2);
+  figFill('#fff', 2.2 * m, col);
+}
+function drawBoot(f, col) {
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.ellipse(f[0] + 3.5, f[1] + 1.5, 7.5, 4.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+function drawHead(B, hc, hr, ink, m) {
+  ctx.beginPath();
+  if (B.sketch) {
+    const a0 = jit(5) * 3;
+    for (let i = 0; i <= 26; i++) {
+      const a = a0 + (i / 24) * Math.PI * 2;
+      const r = hr * (1 + 0.06 * Math.sin(a * 3 + SK.seed));
+      ctx[i ? 'lineTo' : 'moveTo'](hc[0] + Math.cos(a) * r, hc[1] + Math.sin(a) * r);
+    }
+    figFill('#fff', 2.4 * m, ink);
+    return;
+  }
+  ctx.arc(hc[0], hc[1], hr, 0, Math.PI * 2);
+  if (!B.hollow) {
+    ctx.fillStyle = ink;
+    ctx.fill();
+  } else {
+    figFill('#fff', 3.6 * m, ink);
+  }
+  if (B.eyes) {
+    const y0 = hc[1] - hr * 0.22, y1 = hc[1] + hr * 0.12;
+    figSeg([hc[0] + hr * 0.12, y0], [hc[0] + hr * 0.12, y1], 2.6 * m, ink);
+    figSeg([hc[0] + hr * 0.52, y0], [hc[0] + hr * 0.52, y1], 2.6 * m, ink);
+  }
+  if (B.googly) {
+    const r = hr * 0.34;
+    for (const [ex, ey] of [[hc[0] + hr * 0.02, hc[1] - hr * 0.18], [hc[0] + hr * 0.6, hc[1] - hr * 0.12]]) {
+      ctx.beginPath();
+      ctx.arc(ex, ey, r, 0, Math.PI * 2);
+      figFill('#fff', 1.1 * m, ink);
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.arc(ex + r * 0.38, ey + r * 0.1, r * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+// opts: { flip: true } faces left, { ink, far } recolours (goons are drawn all grey), { scale } resizes,
+// { style, shirt } pick the body (see FIG_STYLE), { lw } thickens every line (icons, share images),
+// { rot, pivot } tips the whole body around a point in figure space (falls, rolls), { seed } varies sketch lines,
+// { live: false } for one-off drawings such as the share image (skips joint smoothing between frames),
+// and under/mid/over(J) draw props behind the body, between the body and the front arm, and on top.
+// J gives the joints in figure space: head (centre), hr (head radius), k (head scale for hats), chest, hip,
+// handF, handB, eF, eB, ax (the pose's prop angle), ink, far, m (line weight) and goon.
+function drawFigure(a, x, y, breath, opts) {
+  const o = opts || {};
+  const style = o.style || FIG_STYLE;
+  const B = BODY[style] || BODY.classic;
+  const m = o.lw || 1;
+  const ink = o.ink || COL.fig || COL.ink;
+  const far = B.sameFar ? ink : o.far || FAR;
+  const p = breathe(a.pose, breath || 0);
+  const af = Math.min(1, Math.abs(p.face));
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale((o.flip ? -1 : 1) * (o.scale || 1), o.scale || 1);
+  if (o.rot) {
+    const pv = o.pivot || [0, -8];
+    ctx.translate(pv[0], pv[1]);
+    ctx.rotate(o.rot);
+    ctx.translate(-pv[0], -pv[1]);
+  }
+  SK = B.sketch ? { seed: (o.seed || 0) * 7.3 + Math.floor(performance.now() / 130) * 3.1 } : null;
+  const sx = p.chest[0] - p.hip[0], sy = p.chest[1] - p.hip[1];
+  const sl = Math.hypot(sx, sy) || 1;
+  const u = [sx / sl, sy / sl];
+  const n = [-u[1], u[0]];
+  const sideOff = 6.2 * (1 - af);
+  const shF = [p.chest[0] + n[0] * sideOff - u[0], p.chest[1] + n[1] * sideOff - u[1]];
+  const shB = [p.chest[0] - n[0] * sideOff - u[0], p.chest[1] - n[1] * sideOff - u[1]];
+  const key = a.id || 'me';
+  const solve = o.live === false ? (k, aa, bb, l1, l2, h, bd) => ik(aa, bb, l1, l2, h, bd) : (k, aa, bb, l1, l2, h, bd) => ikC(key + k, aa, bb, l1, l2, h, bd);
+  const kF = solve('kF', p.hip, p.fF, THIGH, SHIN, p.kF, KNEE_BEND);
+  const kB = solve('kB', p.hip, p.fB, THIGH, SHIN, p.kB, KNEE_BEND);
+  const handF = reach(shF, p.hF, UARM + FARM);
+  const handB = reach(shB, relax(shB, p.hB, p.hang), UARM + FARM);
+  const eF = solve('eF', shF, handF, UARM, FARM, p.eF, ARM_BEND);
+  const eB = solve('eB', shB, handB, UARM, FARM, p.eB, ARM_BEND);
+  const hr = HEAD_R * B.head;
+  const hd = [p.head[0] - p.chest[0], p.head[1] - p.chest[1]];
+  const hl = Math.hypot(hd[0], hd[1]) || 1;
+  const hu = [hd[0] / hl, hd[1] / hl];
+  const neck = B.hollow ? 13 + hr : 20.5 + (hr - HEAD_R) * 0.9;
+  const hc = [p.chest[0] + hu[0] * neck, p.chest[1] + hu[1] * neck];
+  const J = { head: hc, hr, k: B.head, chest: p.chest, hip: p.hip, handF, handB, eF, eB, shF, shB, ax: p.ax || 0, ink, far, m, goon: !!o.goon, style };
+  const tag = (limb, side) => ({ limb, id: key + limb + side });
+  if (o.under) {
+    o.under(J);
+  }
+  strokePath([shB, eB, handB], ARM * m * B.arm, far, tag('arm', 'B'));
+  if (B.mitts) {
+    drawMitt(handB, far, m);
+  }
+  strokePath([p.hip, kB, p.fB], LIMB * m * B.leg, far, tag('leg', 'B'));
+  if (B.mitts) {
+    drawBoot(p.fB, far);
+  }
+  const neckTop = B.hollow ? [hc[0] - hu[0] * hr, hc[1] - hu[1] * hr] : [p.chest[0] + u[0] * 0.5, p.chest[1] + u[1] * 0.5];
+  strokePath([[p.hip[0] + u[0], p.hip[1] + u[1]], neckTop], B.torso * m, ink);
+  strokePath([p.hip, kF, p.fF], LIMB * m * B.leg, ink, tag('leg', 'F'));
+  if (B.mitts) {
+    drawBoot(p.fF, ink);
+  }
+  if (B.shirt) {
+    drawShirt(p, u, n, J, o.shirt || COL.butterHi || '#fcd34d');
+  }
+  drawHead(B, hc, hr, ink, m);
+  if (o.mid) {
+    o.mid(J);
+  }
+  strokePath([shF, eF, handF], ARM * m * B.arm, ink, tag('arm', 'F'));
+  if (B.mitts) {
+    drawMitt(handF, ink, m);
+  }
+  if (o.over) {
+    o.over(J);
+  }
+  SK = null;
+  ctx.restore();
+  return J;
+}
+
+// ── Ink drawing ────────────────────────────────────────────────────────────
+// Ground is a wobbly line at y = 0 in world space, never a filled floor.
+
+function line(x0, y0, x1, y1) {
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x1, y1);
+  ctx.stroke();
+}
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+const WOBBLE = Array.from({ length: 512 }, (_, i) => Math.sin(i * 0.37) * 0.35 + Math.sin(i * 1.71 + 1) * 0.22);
+function drawGround(xl, xr) {
+  ctx.strokeStyle = COL.ink;
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  const x0 = Math.floor(xl / 6) * 6;
+  for (let x = x0; x <= xr + 6; x += 6) {
+    const w = WOBBLE[((x / 6) % 512 + 512) % 512];
+    if (x === x0) {
+      ctx.moveTo(x, w);
+    } else {
+      ctx.lineTo(x, w);
+    }
+  }
+  ctx.stroke();
+}
+function contactShadow(x, w, a, y) {
+  ctx.save();
+  ctx.fillStyle = `rgba(0,0,0,${a})`;
+  ctx.beginPath();
+  ctx.ellipse(x, (y || 0) + 1.2, w, 2.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+// Fill and outline the current path: roundRect(...); inkShape('#fff', 1.5);
+function inkShape(fill, lw) {
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = lw || 1.5;
+  ctx.strokeStyle = COL.ink;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+}
+// A thick outlined stick, for handles, poles, planks.
+function inkBar(x0, y0, x1, y1, w, fill) {
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = COL.ink;
+  ctx.lineWidth = w + 3;
+  line(x0, y0, x1, y1);
+  ctx.strokeStyle = fill;
+  ctx.lineWidth = w;
+  line(x0, y0, x1, y1);
+}
+
+// ── Popups, particles and shake ────────────────────────────────────────────
+// popup('Perfect!', 'CHAIN ×2', true) over the action; burst() for hits; dust() for landings.
+// Call updateFx(dt) in update() and drawBits(); drawPopups(left, right) last in render(), in world space.
+
+const popups = [];
+const bits = [];
+let shake = 0, shakeV = 0;
+
+function popup(text, sub, hot, x, y) {
+  popups.push({ text, sub, hot, x, y, t: 0 });
+}
+function burst(x, y, n) {
+  const cols = ['#141414', '#141414', '#8d8d8d', '#c8c8c8'];
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+    const sp = 70 + Math.random() * 120;
+    bits.push({ x: x + (Math.random() - 0.5) * 30, y: y - 3, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 18, c: cols[i % cols.length], t: 0, life: 0.8 + Math.random() * 0.5, w: 2 + Math.random() * 1.6, g: 260, drag: 1.5 });
+  }
+}
+function dust(x, y, w, n) {
+  for (let i = 0; i < n; i++) {
+    const side = i % 2 ? 1 : -1;
+    bits.push({ x: x + side * (w / 2 - 2 - Math.random() * 6), y: y - 1, vx: side * (35 + Math.random() * 75), vy: -(4 + Math.random() * 22), r: (Math.random() - 0.5) * 0.5, vr: (Math.random() - 0.5) * 4, c: i % 3 ? '#b0b0b0' : '#8d8d8d', t: 0, life: 0.3 + Math.random() * 0.25, w: 2 + Math.random() * 2.5, g: 80, drag: 5 });
+  }
+}
+// kick() on big moments; offset the camera by `shake` pixels in render().
+function kick(amount) {
+  shakeV += amount;
+}
+function updateFx(dt) {
+  shakeV += (-260 * shake - 15 * shakeV) * dt;
+  shake += shakeV * dt;
+  for (let i = popups.length - 1; i >= 0; i--) {
+    popups[i].t += dt;
+    if (popups[i].t > 1.1) {
+      popups.splice(i, 1);
+    }
+  }
+  for (let i = bits.length - 1; i >= 0; i--) {
+    const b = bits[i];
+    b.t += dt;
+    b.vy += b.g * dt;
+    b.vx *= 1 - Math.min(1, b.drag * dt);
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.r += b.vr * dt;
+    if (b.t > b.life) {
+      bits.splice(i, 1);
+    }
+  }
+}
+function drawBits() {
+  ctx.save();carpetPath();ctx.clip();
+  for (const b of bits) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - b.t / b.life);
+    ctx.translate(b.x, b.y);
+    ctx.rotate(b.r);
+    if (b.shape === 'bubble') {
+      const r=b.w*.5;ctx.fillStyle='rgba(255,255,255,.62)';ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=b.c;ctx.lineWidth=.8;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();ctx.arc(-r*.28,-r*.3,Math.max(.8,r*.19),0,Math.PI*2);ctx.fill();
+    } else {ctx.fillStyle = b.c;ctx.fillRect(-b.w / 2, -0.9, b.w, 1.8);}
+    ctx.restore();
+  }
+  ctx.restore();
+}
+// left/right are the visible world edges, so popups never get cut off on narrow phones.
+function drawPopups(left, right) {
+  for (const p of popups) {
+    const k = p.t / 1.1;
+    const a = k < 0.12 ? k / 0.12 : clamp(1 - (k - 0.55) / 0.45, 0, 1);
+    const y = p.y - 26 - 24 * EASE.out(Math.min(1, k * 1.3));
+    const sc = 1 + 0.22 * Math.max(0, 1 - k * 5);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = "400 24px 'Balsamiq Sans', system-ui, sans-serif";
+    let half = ctx.measureText(p.text).width / 2;
+    if (p.sub) {
+      ctx.font = "400 10px 'Balsamiq Sans', system-ui, sans-serif";
+      half = Math.max(half, ctx.measureText(p.sub).width / 2 + p.sub.length * 0.75);
+    }
+    half = half * sc + 10;
+    const x = right - left > half * 2 ? clamp(p.x, left + half, right - half) : (left + right) / 2;
+    ctx.translate(x, y);
+    ctx.scale(sc, sc);
+    ctx.fillStyle = p.hot ? COL.accent : COL.ink;
+    ctx.font = "400 24px 'Balsamiq Sans', system-ui, sans-serif";
+    ctx.fillText(p.text, 0, 0);
+    if (p.sub) {
+      ctx.font = "400 10px 'Balsamiq Sans', system-ui, sans-serif";
+      ctx.letterSpacing = '1.5px';
+      ctx.fillText(p.sub, 0, 12);
+      ctx.letterSpacing = '0px';
+    }
+    ctx.restore();
+  }
+}
+
+// ── Sound ──────────────────────────────────────────────────────────────────
+// Everything is synthesized. Call audio() inside the first tap/key handler (browsers block sound before that).
+// partial() is a pitched blip, hiss() a filtered noise burst; mix a few for each sound.
+
+let actx = null, bus = null, verb = null;
+function audio() {
+  if (!actx) {
+    try {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = actx.createDynamicsCompressor();
+      comp.threshold.value = -14;
+      comp.ratio.value = 4;
+      comp.connect(actx.destination);
+      bus = actx.createGain();
+      bus.gain.value = 0.9;
+      bus.connect(comp);
+      const len = Math.floor(actx.sampleRate * 1.1);
+      const ir = actx.createBuffer(2, len, actx.sampleRate);
+      for (let c = 0; c < 2; c++) {
+        const d = ir.getChannelData(c);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+        }
+      }
+      const conv = actx.createConvolver();
+      conv.buffer = ir;
+      verb = actx.createGain();
+      verb.gain.value = 0.16;
+      verb.connect(conv).connect(comp);
+    } catch (e) {
+      actx = null;
+    }
+  }
+  if (actx && actx.state === 'suspended') {
+    actx.resume();
+  }
+}
+function voice(wet) {
+  const g = actx.createGain();
+  g.gain.value = 0;
+  g.connect(bus);
+  if (wet) {
+    const w = actx.createGain();
+    w.gain.value = wet;
+    g.connect(w).connect(verb);
+  }
+  return g;
+}
+function partial(freq, f1, dur, vol, type, wet, delay) {
+  if (!actx || vol < 0.003) {
+    return;
+  }
+  const t = actx.currentTime + (delay || 0);
+  const o = actx.createOscillator();
+  const g = voice(wet);
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, t);
+  if (f1 && f1 !== freq) {
+    o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  }
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.003);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g);
+  o.start(t);
+  o.stop(t + dur + 0.05);
+}
+function hiss(dur, vol, type, f0, f1, q, wet, attack, delay) {
+  if (!actx || vol < 0.003) {
+    return;
+  }
+  const t = actx.currentTime + (delay || 0);
+  const n = Math.max(1, Math.floor(actx.sampleRate * dur));
+  const buf = actx.createBuffer(1, n, actx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) {
+    d[i] = Math.random() * 2 - 1;
+  }
+  const src = actx.createBufferSource();
+  src.buffer = buf;
+  const f = actx.createBiquadFilter();
+  f.type = type;
+  f.Q.value = q || 0.7;
+  f.frequency.setValueAtTime(f0, t);
+  if (f1 && f1 !== f0) {
+    f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  }
+  const g = voice(wet);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + (attack || 0.004));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g);
+  src.start(t);
+}
+function buzz(ms) {
+  try {
+    if (navigator.vibrate) {
+      navigator.vibrate(ms);
+    }
+  } catch (e) {
+    return;
+  }
+}
+// A starter set; tune pitches and volumes to the game.
+const SND = {
+  action(phase) {
+    if (phase === 'vacuum') { hiss(.11, .075, 'lowpass', 850, 300, .8, .1); partial(96, 72, .09, .035, 'sawtooth', .08); }
+    else if (phase === 'preTreat') { hiss(.1, .075, 'highpass', 1450, 900, .8, .1); partial(520, 390, .08, .025, 'sine', .1); }
+    else if (phase === 'foam' || phase === 'foamBack') { hiss(.11, .075, 'highpass', 1900, 1100, .8, .1); partial(620, 480, .08, .025, 'sine', .1); }
+    else if (phase === 'scrub' || phase === 'scrubBack') {
+      if (selectedTool === 'rotary') { partial(175, 125, .11, .055, 'sawtooth', .13); hiss(.07, .045, 'lowpass', 520, 260, .8, .1); }
+      else if (selectedTool === 'sponge') { hiss(.08, .065, 'bandpass', 720, 430, 1.2, .1); partial(260, 190, .07, .025, 'sine', .1); }
+      else { partial(540, 320, .055, .06, 'triangle', .13); hiss(.035, .035, 'highpass', 2600, 1400, .8, .1); }
+    }
+    else if (phase.startsWith('rinse')) { hiss(.13, .09, 'bandpass', 1300, 500, .8, .12); }
+    else if (phase.startsWith('extract')) { hiss(.12, .085, 'lowpass', 620, 190, .8, .1); partial(120, 82, .1, .025, 'sawtooth', .08); }
+    else if (phase === 'finish') { partial(720, 510, .1, .055, 'sine', .16); hiss(.045, .025, 'highpass', 2400, 1500, .8, .1); }
+  },
+  thunk(k) {
+    partial(108, 50, 0.22, 0.6 * k, 'sine', 0.12);
+    hiss(0.07, 0.34 * k, 'bandpass', 430, 240, 1.1, 0.18);
+  },
+  tok(k) {
+    partial(190, 140, 0.07, 0.3 * k, 'sine', 0.1);
+    hiss(0.03, 0.16 * k, 'bandpass', 520, 400, 1.2, 0.1);
+  },
+  texture(phase,k) {
+    const volume = .12 * k;
+    if (phase === 'vacuum') { hiss(.12, volume, 'lowpass', 700, 260, .8, .08); partial(92, 78, .1, volume * .22, 'sawtooth', .06); }
+    else if (phase === 'foam' || phase === 'preTreat' || phase === 'foamBack') { hiss(.1, volume, 'highpass', 1700, 850, .7, .12); }
+    else if (phase.startsWith('rinse')) { hiss(.14, volume, 'bandpass', 1150, 520, .7, .13); }
+    else if (phase.startsWith('extract')) { hiss(.12, volume, 'lowpass', 560, 180, .8, .1); }
+    else if (phase === 'finish') { partial(660, 440, .08, volume * .45, 'sine', .18); }
+    else { hiss(.06, volume * .55, 'bandpass', 780, 490, 1.1, .1); }
+  },
+whoosh() {
+    hiss(0.25, 0.08, 'bandpass', 600, 1600, 1.4, 0.1, 0.06);
+  },
+  perfect() {
+    partial(1568, 1568, 0.5, 0.035, 'sine', 0.5, 0.04);
+    partial(2093, 2093, 0.45, 0.028, 'sine', 0.5, 0.1);
+  },
+  streak(m) {
+    const base = m >= 6 ? 784 : 659;
+    partial(base, base, 0.22, 0.045, 'triangle', 0.4);
+    partial(base * 1.5, base * 1.5, 0.3, 0.035, 'triangle', 0.4, 0.08);
+  },
+  record() {
+    [523, 659, 784, 1047].forEach((f, i) => {
+      partial(f, f, 0.32, 0.05, 'triangle', 0.45, 0.1 + i * 0.075);
+    });
+  },
+  lose() {
+    partial(220, 90, 0.5, 0.25, 'triangle', 0.3);
+    hiss(0.3, 0.1, 'lowpass', 900, 200, 0.7, 0.3);
+  },
+};
+
+// ── Test modes ─────────────────────────────────────────────────────────────
+// ?bot plays by itself like a decent first-timer (reaction delay + aim error), so `pnpm game:check --bot` can
+// measure how long a run lasts and grab a mid-game social image. Set window.__bot = true when it's on.
+// Never save stats in a test mode.
+
+const Q = new URLSearchParams(location.search);
+const BOT = Q.has('bot');
+const TEST = BOT || Q.has('still') || Q.has('autoplay');
+window.__bot = BOT;
+
+function gauss(r) {
+  return (r() + r() + r() - 1.5) / 1.5;
+}
+
+// ── 一刷焕新 ────────────────────────────────────────────────────────────
+
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(SLUG+'.'+k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){if(!TEST)try{localStorage.setItem(SLUG+'.'+k,JSON.stringify(v))}catch{}}};
+const life=Object.assign({best:0,games:0,totalClean:0},TEST?{}:store.get('life',{}));
+const COLS=52,ROWS=35,BRUSH_R=27;
+const LEVELS=[
+ {name:'泥点短毛毯',shape:'rect',pile:'短毛棉毯',w:310,h:210,r:13,base:'#d8c69d',accent:'#6f5030',backBase:'#a9c7c4',backAccent:'#356a68',pattern:'stripe',stains:['mud','mud','hair'],phases:['vacuum','foam','scrub','rinse','extract','finish']},
+ {name:'红酒圆绒毯',shape:'oval',pile:'圆形羊毛毯',w:272,h:238,r:0,base:'#d5b1bd',accent:'#783d5b',backBase:'#b5c7db',backAccent:'#49657f',pattern:'rosette',stains:['wine','oil','wine'],phases:['vacuum','preTreat','foam','scrub','rinse','extract','finish']},
+ {name:'长毛走廊毯',shape:'runner',pile:'长毛编织毯',w:204,h:292,r:10,base:'#dfc986',accent:'#73511d',backBase:'#9fb9a0',backAccent:'#42684a',pattern:'diamond',stains:['hair','oil','mud','wine'],backStains:['hair','dust','mud'],phases:['vacuum','foam','scrub','rinse','extract','flip','vacuumBack','foamBack','scrubBack','rinseBack','extractBack','finish']},
+ {name:'花瓣羊毛毯',shape:'flower',pile:'花瓣边羊毛毯',w:300,h:250,r:0,base:'#a9d2bd',accent:'#2f7557',backBase:'#d7b3cf',backAccent:'#80517c',pattern:'rosette',stains:['mud','hair','wine','oil','mud'],backStains:['hair','soil','wine','hair'],phases:['vacuum','preTreat','foam','scrub','rinse','extract','flip','vacuumBack','preTreatBack','foamBack','scrubBack','rinseBack','extractBack','finish']},
+ {name:'庄园厚绒大毯',shape:'rect',pile:'厚绒手织毯',w:340,h:238,r:17,base:'#bf7770',accent:'#74363e',backBase:'#6f879e',backAccent:'#30465d',pattern:'medallion',stains:['mud','mud','hair','oil','wine','hair','oil','mud'],backStains:['hair','dust','soil','wine','oil','mud'],phases:['vacuum','preTreat','foam','scrub','rinse','extract','flip','vacuumBack','preTreatBack','foamBack','scrubBack','rinseBack','extractBack','finish']},
+ {name:'海岸线蓝金大毯',shape:'oval',pile:'双面海岛编织毯',w:380,h:278,r:0,base:'#68bfc3',accent:'#155d70',backBase:'#e0c27d',backAccent:'#89652c',pattern:'rosette',stains:['mud','hair','wine','oil','soil','dust','mud','hair','wine'],backStains:['hair','dust','soil','oil','mud','wine'],phases:['vacuum','preTreat','foam','scrub','rinse','extract','flip','vacuumBack','preTreatBack','foamBack','scrubBack','rinseBack','extractBack','finish']},
+ {name:'皇家红金宴会毯',shape:'medallion',pile:'双面厚绒宴会毯',w:420,h:300,r:0,base:'#b83e56',accent:'#f0cf79',backBase:'#31577d',backAccent:'#e4bd63',pattern:'medallion',stains:['mud','mud','hair','oil','wine','hair','soil','dust','wine','oil','mud','hair'],backStains:['hair','soil','wine','dust','oil','mud','hair','soil'],phases:['vacuum','preTreat','foam','scrub','rinse','extract','flip','vacuumBack','preTreatBack','foamBack','scrubBack','rinseBack','extractBack','finish']},
+ {name:'山野拼花异形毯',shape:'irregular',pile:'不规则手织拼花毯',w:440,h:320,r:0,base:'#d89454',accent:'#774333',backBase:'#77aaa0',backAccent:'#315e59',pattern:'patchwork',stains:['mud','hair','wine','oil','soil','dust','juice','ink','paint','mud','hair','oil','wine','soil','dust'],backStains:['hair','dust','soil','wine','oil','mud','juice','ink','paint','hair','soil'],phases:['vacuum','preTreat','foam','scrub','rinse','extract','flip','vacuumBack','preTreatBack','foamBack','scrubBack','rinseBack','extractBack','finish']}
+];
+const STAIN={mud:{name:'泥巴',color:'#70452f',tool:'rotary'},wine:{name:'红酒',color:'#8c2945',tool:'sponge'},oil:{name:'油渍',color:'#b47a21',tool:'scraper'},hair:{name:'宠物毛',color:'#38333b',tool:'vacuum'},dust:{name:'灰尘',color:'#aaa295',tool:'vacuum'},soil:{name:'花土',color:'#55633a',tool:'rotary'},juice:{name:'果汁',color:'#d34f35',tool:'sponge'},ink:{name:'墨渍',color:'#354c83',tool:'sponge'},paint:{name:'颜料',color:'#bd4b87',tool:'scraper'}};
+const TOOL={vacuum:'吸尘器',rotary:'旋转刷',sponge:'海绵',scraper:'刮刀',spray:'清洁剂',foam:'泡沫刷',hose:'清水冲洗',extractor:'吸水机',polish:'烘干抛光',flip:'翻到背面'};
+const PHASE={vacuum:{label:'吸尘除毛',tool:'vacuum',hint:'先吸走灰尘和宠物毛'},vacuumBack:{label:'背面吸尘除毛',tool:'vacuum',hint:'背面先吸走灰尘和毛絮'},preTreat:{label:'预处理油渍',tool:'spray',hint:'喷清洁剂软化油渍和酒渍'},preTreatBack:{label:'背面预处理',tool:'spray',hint:'给背面的顽固污渍喷上清洁剂'},foam:{label:'铺满泡沫',tool:'foam',hint:'拖动泡沫刷，覆盖整张地毯'},foamBack:{label:'背面铺泡沫',tool:'foam',hint:'背面也要均匀打泡沫'},scrub:{label:'按污渍选工具',tools:['rotary','sponge','scraper'],hint:'看污渍颜色选择旋转刷、海绵或刮刀'},scrubBack:{label:'刷洗背面',tools:['rotary','sponge','scraper'],hint:'选对工具刷净背面污渍'},rinse:{label:'冲走泡沫',tool:'hose',hint:'用清水冲开泡沫，让脏水流出来'},rinseBack:{label:'冲洗背面',tool:'hose',hint:'冲净背面的泡沫和污水'},extract:{label:'抽走脏水',tool:'extractor',hint:'来回吸走脏水，露出地毯花纹'},extractBack:{label:'吸干背面',tool:'extractor',hint:'吸走背面的脏水'},flip:{label:'翻面清洁',tool:'flip',hint:'把地毯翻到另一面继续清洁'},finish:{label:'烘干抛光',tool:'polish',hint:'最后拖过地毯，让绒面恢复蓬松'}};
+let completedLevels=new Set();let levelIndex=0,level=LEVELS[0],RUG={x:-155,y:-318,w:310,h:210,r:13,shape:'rect'};
+let dirt=[],foam=[],wash=[],dustLayer=[],polish=[],dirtType=[],inside=[],initialDirt=1,phase='vacuum',phaseIndex=0,phaseList=[],mode='menu',clock=0,runTime=0,score=0,lastResult=null,dragging=false,pointer=null,lastPointer=null,brushAngle=0,lastPct=-1,botX=0,botY=0,botDir=1,botWait=0,botRow=0,lastBot=null,cleanBurst=0,sideBack=false,randomSeed=1,wrongToolCooldown=0,toolSoundCooldown=0;
+let rng=mulberry(82417);
+function rugContains(nx,ny){if(level.shape==='oval')return ((nx-.5)/.49)**2+((ny-.5)/.48)**2<=1;if(level.shape==='flower'){const x=(nx-.5)/.5,y=(ny-.5)/.5,a=Math.atan2(y,x),r=Math.hypot(x,y);return r<.91+.075*Math.cos(a*8)}if(level.shape==='runner')return nx>.08&&nx<.92&&ny>.025&&ny<.975;if(level.shape==='medallion'){const x=(nx-.5)/.5,y=(ny-.5)/.5,a=Math.atan2(y,x),r=Math.hypot(x,y);return r<.94+.025*Math.cos(a*4)}if(level.shape==='irregular'){const x=(nx-.5)/.5,y=(ny-.5)/.5,a=Math.atan2(y,x),r=Math.hypot(x,y),edge=.83+.09*Math.sin(a*3+.4)+.055*Math.cos(a*5-.7)+.035*Math.sin(a*7);return r<edge}const x=(nx-.5)*2,y=(ny-.5)*2;return x*x+y*y<2.15&&nx>.015&&nx<.985&&ny>.02&&ny<.98}
+function makeDirt(back=false){
+ rng=mulberry(randomSeed+(levelIndex+1)*7919+(back?131071:0));
+ dirt=Array.from({length:ROWS},()=>Array(COLS).fill(0));foam=Array.from({length:ROWS},()=>Array(COLS).fill(0));wash=Array.from({length:ROWS},()=>Array(COLS).fill(0));dustLayer=Array.from({length:ROWS},()=>Array(COLS).fill(0));polish=Array.from({length:ROWS},()=>Array(COLS).fill(0));dirtType=Array.from({length:ROWS},()=>Array(COLS).fill('mud'));inside=Array.from({length:ROWS},()=>Array(COLS).fill(false));
+ const spots=[];const stainTypes=back?(level.backStains||level.stains.slice(0,Math.max(2,Math.ceil(level.stains.length*.65)))):level.stains;
+ const dirtScale=1+levelIndex*.085;
+ for(let i=0;i<stainTypes.length;i++){const s=stainTypes[i];spots.push({type:s,x:.18+rng()*.64,y:.12+rng()*.76,rx:(.085+rng()*.095)*dirtScale,ry:(.07+rng()*.15)*dirtScale,p:.85+rng()*.15,angle:(rng()-.5)*.9})}
+ let total=0;
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  const nx=(x+.5)/COLS,ny=(y+.5)/ROWS;if(!rugContains(nx,ny))continue;inside[y][x]=true;
+  let dv=0,ty='mud';for(const s of spots){const dx=(nx-s.x)/s.rx,dy=(ny-s.y)/s.ry,ca=Math.cos(s.angle),sa=Math.sin(s.angle),d=Math.hypot(dx*ca-dy*sa,dx*sa+dy*ca);if(d<1.12){const v=s.p*Math.pow(Math.max(0,1-d/1.12),.35)*(.76+rng()*.35);if(v>dv){dv=v;ty=s.type}}}
+  // Fine grime and scattered grit make every cleaning job visibly dirty.
+  if(rng()<(.012+levelIndex*.003))dv=Math.max(dv,.18+rng()*.36);
+  dirt[y][x]=dv;dirtType[y][x]=ty;total+=dv;
+  const dustChance=Math.min(.58,.2+levelIndex*.055);dustLayer[y][x]=rng()<dustChance?.22+rng()*.62:0;
+ }
+ initialDirt=total||1;lastPct=-1;score=0;updateHud();
+}
+function configureLevel(i,back=false){levelIndex=i;level=LEVELS[i];const maxW=360,maxH=300,scale=Math.min(1,maxW/level.w,maxH/level.h);const w=level.w*scale,h=level.h*scale;RUG={x:-w/2,y:-213-h/2,w,h,r:level.r*scale,shape:level.shape};phaseList=level.phases.slice();if(back)sideBack=true;else sideBack=false;phaseIndex=0;phase=phaseList[0];makeDirt(sideBack);updateJobLabel();setPhase(phase)}
+function cleanPct(){let rem=0;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(dirt[y][x]>.045)rem+=dirt[y][x];return clamp(1-rem/initialDirt,0,1)}
+function cellCoverage(layer,threshold=.55){let n=0,all=0;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inside[y][x]){all++;if(layer[y][x]>=threshold)n++}return all?n/all:0}
+function allDirtGone(){for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(dirt[y][x]>.045)return false;return true}
+function allLayerGone(layer,max=.1){for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inside[y][x]&&layer[y][x]>max)return false;return true}
+function vacuumProgress(){let all=0,done=0;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inside[y][x]){all++;if(dustLayer[y][x]<=.08&&(!['hair','dust'].includes(dirtType[y][x])||dirt[y][x]<=.045))done++}return all?done/all:0}
+function preTreatProgress(){let all=0,done=0;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inside[y][x]&&['oil','wine'].includes(dirtType[y][x])){all++;if(foam[y][x]>.28)done++}return all?done/all:1}
+function phaseProgress(){if(phase==='preTreat'||phase==='preTreatBack')return preTreatProgress();if(phase==='vacuum'||phase==='vacuumBack')return vacuumProgress();if(phase==='foam'||phase==='foamBack')return cellCoverage(foam,.58);if(phase==='scrub'||phase==='scrubBack')return cleanPct();if(phase==='rinse'||phase==='rinseBack')return 1-cellCoverage(foam,.09);if(phase==='extract'||phase==='extractBack')return 1-cellCoverage(wash,.12);if(phase==='finish')return cellCoverage(polish,.55);return 0}
+function lifetimeLine(){return life.games?`最佳 ${life.best}% · 已清洁 ${life.games} 张`:''}
+function updateHud(){const pct=Math.floor(phaseProgress()*100),el=$('score');el.textContent=pct+'%';el.nextElementSibling.textContent=PHASE[phase]?.label||'清洁';$('best').textContent=life.best+'%';if(pct!==lastPct){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');lastPct=pct}const hint=$('hint').querySelector('span');if(hint&&(phase==='scrub'||phase==='scrubBack'))hint.textContent=pct>=85&&!allDirtGone()?'还剩一些污渍：地毯上闪烁的金色圈会指出位置':(PHASE[phase]?.hint||'继续清洁')}
+function updateJobLabel(){const j=$('jobLabel');j.textContent=`第 ${levelIndex+1} / ${LEVELS.length} 关 · ${level.name}${sideBack?' · 背面':''}`}
+function setPhase(next){phase=next;if(phase==='scrub'||phase==='scrubBack'){initialDirt=dirt.flat().reduce((a,b)=>a+(b>.045?b:0),0)||1}lastPct=-1;botX=RUG.x+BRUSH_R*.5;botY=RUG.y+BRUSH_R*.5;botDir=1;botRow=0;lastBot=null;botWait=.12;const info=PHASE[phase];$('hint').innerHTML=`<span>${info?.hint||'继续清洁'}</span>`;$('toolShelf').classList.toggle('hidden',!['play'].includes(mode));renderTools();updateHud()}
+function renderTools(){const shelf=$('toolShelf');if(!shelf)return;const info=PHASE[phase];if(!info){shelf.innerHTML='';return}const items=info.tools||[info.tool];if(!info.tools||!items.includes(selectedTool)||!unlockedTools.has(selectedTool))selectedTool=items.find(id=>unlockedTools.has(id))||items[0];shelf.innerHTML=items.map((id)=>{const locked=!unlockedTools.has(id);return `<button class="tool-btn ${id===selectedTool?'active':''}" type="button" data-tool="${id}" ${locked?'disabled title="完成上一张清洁单后解锁"':''}>${TOOL[id]}${locked?' 🔒':''}</button>`}).join('');shelf.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;if(phase==='flip'){flipRug();return}shelf.querySelectorAll('.tool-btn').forEach(x=>x.classList.toggle('active',x===b));selectedTool=b.dataset.tool;audio();SND.tok(.22)}))}
+let selectedTool='vacuum';let unlockedTools=new Set(Object.keys(TOOL));
+function flipRug(){if(mode!=='play'||phase!=='flip')return;sideBack=true;makeDirt(true);phaseIndex++;phase=phaseList[phaseIndex];popup('翻到背面','这一面还有不同污渍',true,0,RUG.y);kick(45);SND.whoosh();setPhase(phase);updateJobLabel()}
+function renderLevelNav(){const short=['短毛','圆绒','长毛','花瓣','庄园','海岸','皇家','异形'];$('levelButtons').innerHTML=LEVELS.map((item,i)=>'<button class="level-btn '+(i===levelIndex?'active ':'')+(completedLevels.has(i)?'done':'')+'" type="button" data-level="'+i+'" title="第 '+(i+1)+' 关：'+item.name+'" aria-label="第 '+(i+1)+' 关：'+item.name+'"><span class="num">'+String(i+1).padStart(2,'0')+'</span><span>'+short[i]+'</span></button>').join('');$('levelButtons').querySelectorAll('[data-level]').forEach(button=>button.addEventListener('click',()=>{audio();loadLevel(Number(button.dataset.level));SND.whoosh()}))}
+function loadLevel(index){if(index<0||index>=LEVELS.length)return;mode='play';levelIndex=index;sideBack=false;dragging=false;pointer=lastPointer=null;bits.length=0;configureLevel(index);$('overlay').classList.remove('on');$('startCard').classList.remove('show');$('levelCard').classList.remove('show');$('endCard').classList.remove('show');$('hud').classList.remove('hidden');$('hint').classList.remove('hidden');$('toolShelf').classList.remove('hidden');$('jobLabel').classList.remove('hidden');$('levelNav').classList.remove('hidden');renderLevelNav();updateHud()}
+function startGame(){audio();runTime=0;completedLevels=new Set();unlockedTools=new Set(Object.keys(TOOL));randomSeed=(Date.now()^Math.floor(Math.random()*0x7fffffff))>>>0;cleanBurst=0;wrongToolCooldown=0;selectedTool='vacuum';loadLevel(0)}
+function finishGame(){if(mode!=='play')return;mode='over';dragging=false;score=100;life.games++;life.totalClean+=100;const isBest=100>life.best;life.best=100;store.set('life',life);lastResult={score,isBest,chain:LEVELS.length,time:runTime};window.__lastRun={score,time:runTime,levels:LEVELS.length};SND.perfect();setTimeout(()=>{$('endScore').textContent=LEVELS.length+' / '+LEVELS.length;$('endBest').textContent='100%';$('endChip').style.display=isBest?'':'none';$('endFoot').innerHTML=LEVELS.map(x=>x.name).join(' · ')+'<br>'+lifetimeLine();$('startCard').classList.remove('show');$('levelCard').classList.remove('show');$('endCard').classList.add('show');$('overlay').classList.add('on');$('hud').classList.add('hidden');$('hint').classList.add('hidden');$('toolShelf').classList.add('hidden');$('jobLabel').classList.add('hidden');$('levelNav').classList.add('hidden')},500)}
+function showLevelChooser(){mode='select';dragging=false;$('overlay').classList.remove('on');$('levelCard').classList.remove('show');$('levelNav').classList.remove('hidden');$('hud').classList.add('hidden');$('hint').classList.add('hidden');$('toolShelf').classList.add('hidden');$('jobLabel').classList.add('hidden');toast('点击左侧关卡开始挑战')}
+function nextLevel(){if(levelIndex+1<LEVELS.length){popup('第 '+(levelIndex+2)+' / '+LEVELS.length+' 关',LEVELS[levelIndex+1].name,true,0,RUG.y-20);loadLevel(levelIndex+1);SND.whoosh()}else showLevelChooser()}
+function showLevelComplete(){completedLevels.add(levelIndex);renderLevelNav();if(completedLevels.size===LEVELS.length){finishGame();return}mode='levelComplete';dragging=false;$('levelCompleteTitle').textContent='第 '+(levelIndex+1)+' 关清洁完成';$('levelCompleteCount').textContent='已完成 '+completedLevels.size+' / '+LEVELS.length+' 关';$('levelCompleteInfo').textContent=level.name+'已经洗净。休息一下，准备好后再继续下一关。';$('levelNextBtn').textContent=levelIndex+1<LEVELS.length?'下一关：'+LEVELS[levelIndex+1].name+' →':'返回选关';$('levelNextBtn').onclick=()=>nextLevel();$('levelReplayBtn').onclick=()=>loadLevel(levelIndex);$('levelChooseBtn').onclick=showLevelChooser;$('startCard').classList.remove('show');$('endCard').classList.remove('show');$('levelCard').classList.add('show');$('overlay').classList.add('on');$('hud').classList.add('hidden');$('hint').classList.add('hidden');$('toolShelf').classList.add('hidden');$('jobLabel').classList.add('hidden');if(BOT){const completed=levelIndex;setTimeout(()=>{if(mode==='levelComplete'&&levelIndex===completed)nextLevel()},350)}}
+function scrubPoint(wx,wy){const gx=(wx-RUG.x)/RUG.w*COLS-.5,gy=(wy-RUG.y)/RUG.h*ROWS,rx=BRUSH_R/RUG.w*COLS,ry=BRUSH_R/RUG.h*ROWS;let changed=0,removed=0;
+ for(let y=Math.max(0,Math.floor(gy-ry));y<=Math.min(ROWS-1,Math.ceil(gy+ry));y++)for(let x=Math.max(0,Math.floor(gx-rx));x<=Math.min(COLS-1,Math.ceil(gx+rx));x++){if(!inside[y]?.[x])continue;const dx=(x-gx)/rx,dy=(y-gy)/ry,d=Math.hypot(dx,dy);if(d>=1)continue;const p=1-d*.35;
+  if(phase==='vacuum'||phase==='vacuumBack'){dustLayer[y][x]=Math.max(0,dustLayer[y][x]-.48*p);if(['hair','dust'].includes(dirtType[y][x])&&dirt[y][x]>.02){removed=Math.min(dirt[y][x],.5*p);dirt[y][x]-=removed;}}
+  else if(phase==='preTreat'||phase==='preTreatBack'){if(dirtType[y][x]==='oil'||dirtType[y][x]==='wine')foam[y][x]=Math.min(1,foam[y][x]+.42*p)}
+  else if(phase==='foam'||phase==='foamBack'){foam[y][x]=Math.min(1,foam[y][x]+.44*p)}
+  else if(phase==='scrub'||phase==='scrubBack'){const type=dirtType[y][x],need=STAIN[type]?.tool||'rotary';if(dirt[y][x]>.02&&foam[y][x]>=.12&&selectedTool===need){const before=dirt[y][x],amount=(type==='oil'?.17:type==='wine'?.22:.29)*p;dirt[y][x]=Math.max(0,before-amount);removed=before-dirt[y][x];wash[y][x]=Math.min(1,wash[y][x]+removed*.9);}}
+  else if(phase==='rinse'||phase==='rinseBack'){foam[y][x]=Math.max(0,foam[y][x]-.38*p);if(wash[y][x]>.02)wash[y][x]=Math.min(.92,wash[y][x]+.045*p)}
+  else if(phase==='extract'||phase==='extractBack'){const before=wash[y][x];wash[y][x]=Math.max(0,before-.34*p);changed+=before-wash[y][x]}
+  else if(phase==='finish'){polish[y][x]=Math.min(1,polish[y][x]+.48*p)}
+  changed+=removed;
+ }
+ if(changed>.006&&mode==='play'){cleanBurst+=changed;if(cleanBurst>.8){cleanBurst=0;SND.texture(phase,.28);if(phase==='scrub'||phase==='scrubBack')SND.tok(.12)}}const foamFx=phase==='foam'||phase==='foamBack';if(mode==='play'&&(foamFx||phase==='rinse'||phase==='rinseBack'||phase==='extract'||phase==='extractBack')&&bits.length<500&&Math.random()<(foamFx?.62:.22)){const n=foamFx?4:3;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=foamFx?10+Math.random()*24:35+Math.random()*65;bits.push({shape:foamFx?'bubble':'',x:wx+(Math.random()-.5)*20,y:wy+(Math.random()-.5)*14,vx:Math.cos(a)*sp*.65,vy:foamFx?-15-Math.random()*30:Math.sin(a)*sp-12,r:Math.random()*6.28,vr:(Math.random()-.5)*1.8,c:foamFx?'#c7eaf4':phase.startsWith('rinse')?'#6fc9e8':'#b6dbe8',t:0,life:foamFx?.65+Math.random()*.7:.28+Math.random()*.28,w:foamFx?3+Math.random()*6:2+Math.random()*3,g:foamFx?-12:130,drag:foamFx?.5:2})}}return changed}
+function scrubSegment(a,b){if(!a||!b)return 0;const dx=b[0]-a[0],dy=b[1]-a[1],dist=Math.hypot(dx,dy);brushAngle=Math.atan2(dy,dx);const n=Math.max(1,Math.ceil(dist/6));let amount=0;for(let i=0;i<=n;i++){const k=i/n;amount+=scrubPoint(a[0]+dx*k,a[1]+dy*k)}if(dist>1&&mode==='play'&&!BOT&&toolSoundCooldown<=0&&toGrid((a[0]+b[0])*.5,(a[1]+b[1])*.5)){SND.action(phase);toolSoundCooldown=.22}if(amount>.01&&mode==='play')updateHud();return amount}
+function screenWorld(e){const point=toWorld(e.clientX,e.clientY);return rugContains((point[0]-RUG.x)/RUG.w,(point[1]-RUG.y)/RUG.h)?point:null}
+cv.addEventListener('pointerdown',e=>{if(mode!=='play'||phase==='flip')return;e.preventDefault();audio();cv.setPointerCapture(e.pointerId);dragging=true;pointer=screenWorld(e);lastPointer=pointer;scrubSegment(pointer,pointer)});
+cv.addEventListener('pointermove',e=>{if(mode!=='play'||!dragging)return;e.preventDefault();pointer=screenWorld(e);const amt=scrubSegment(lastPointer,pointer);if(pointer&&phase.startsWith('scrub')&&amt<.003&&wrongToolCooldown<=0){const q=toGrid(pointer[0],pointer[1]);if(q&&dirt[q.y][q.x]>.08&&foam[q.y][q.x]>.2&&selectedTool!==(STAIN[dirtType[q.y][q.x]]?.tool)){toast(`${STAIN[dirtType[q.y][q.x]].name}渍试试${TOOL[STAIN[dirtType[q.y][q.x]].tool]}`);wrongToolCooldown=1.4}}lastPointer=pointer});
+function toGrid(wx,wy){const x=Math.floor((wx-RUG.x)/RUG.w*COLS),y=Math.floor((wy-RUG.y)/RUG.h*ROWS);return x>=0&&x<COLS&&y>=0&&y<ROWS&&inside[y][x]?{x,y}:null}
+function liftBrush(){dragging=false;lastPointer=null}cv.addEventListener('pointerup',liftBrush);cv.addEventListener('pointercancel',liftBrush);cv.addEventListener('lostpointercapture',liftBrush);
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){if(mode!=='play'){e.preventDefault();startGame()}}});addEventListener('contextmenu',e=>e.preventDefault());$('playBtn').addEventListener('click',startGame);$('againBtn').addEventListener('click',startGame);$('shareBtn').addEventListener('click',()=>share(lastResult));
+function bot(dt){if(botWait>0){botWait-=dt;return}if(phase==='flip'){flipRug();return}if(phaseProgress()>.82){const target=botTargetCell();if(target){if(phase==='scrub'||phase==='scrubBack'){selectedTool=STAIN[dirtType[target.y][target.x]]?.tool||'rotary';toolShelf.querySelectorAll('.tool-btn').forEach(b=>b.classList.toggle('active',b.dataset.tool===selectedTool))}const tx=RUG.x+(target.x+.5)*RUG.w/COLS,ty=RUG.y+(target.y+.5)*RUG.h/ROWS;pointer=[tx,ty];botX=tx;botY=ty;lastBot=pointer;scrubPoint(tx,ty);return}}if(phase==='scrub'||phase==='scrubBack'){const q=toGrid(botX,botY);if(q&&dirt[q.y][q.x]>.02)selectedTool=STAIN[dirtType[q.y][q.x]]?.tool||'rotary';$('toolShelf').querySelectorAll('.tool-btn').forEach(b=>b.classList.toggle('active',b.dataset.tool===selectedTool))}if(!lastBot)lastBot=[botX,botY];const left=RUG.x+BRUSH_R*.48,right=RUG.x+RUG.w-BRUSH_R*.48;botX+=botDir*950*dt;botX=clamp(botX,left,right);const cur=[botX,botY];pointer=cur;scrubSegment(lastBot,cur);lastBot=cur;if((botDir>0&&botX>=right)||(botDir<0&&botX<=left)){botDir*=-1;botRow++;botY=RUG.y+BRUSH_R*.5+(botRow%12)*(RUG.h-BRUSH_R)/11;lastBot=[botX,botY];botWait=.025}}
+function botTargetCell(){for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inside[y][x]){if((phase==='vacuum'||phase==='vacuumBack')&&(dustLayer[y][x]>.08||(['hair','dust'].includes(dirtType[y][x])&&dirt[y][x]>.045)))return{x,y};if((phase==='preTreat'||phase==='preTreatBack')&&['oil','wine'].includes(dirtType[y][x])&&foam[y][x]<=.28)return{x,y};if((phase==='foam'||phase==='foamBack')&&foam[y][x]<.58)return{x,y};if((phase==='scrub'||phase==='scrubBack')&&dirt[y][x]>.045)return{x,y};if((phase==='rinse'||phase==='rinseBack')&&foam[y][x]>.09)return{x,y};if((phase==='extract'||phase==='extractBack')&&wash[y][x]>.12)return{x,y};if(phase==='finish'&&polish[y][x]<.55)return{x,y}}return null}function phaseDone(){if(phase==='vacuum'||phase==='vacuumBack')return vacuumProgress()>=.999;if(phase==='preTreat'||phase==='preTreatBack')return dirt.every((row,y)=>row.every((v,x)=>!inside[y][x]||!['oil','wine'].includes(dirtType[y][x])||foam[y][x]>.28));if(phase==='foam'||phase==='foamBack')return cellCoverage(foam,.58)>.999;if(phase==='scrub'||phase==='scrubBack')return allDirtGone();if(phase==='rinse'||phase==='rinseBack')return allLayerGone(foam,.09);if(phase==='extract'||phase==='extractBack')return allLayerGone(wash,.12);if(phase==='finish')return cellCoverage(polish,.55)>.985;return false}
+function update(dt){clock+=dt;updateFx(dt);wrongToolCooldown=Math.max(0,wrongToolCooldown-dt);toolSoundCooldown=Math.max(0,toolSoundCooldown-dt);if(mode!=='play')return;runTime+=dt;if(BOT)bot(dt);if(phaseDone()){if(phase==='flip'){if(BOT)flipRug()}else if(phaseIndex+1<phaseList.length){phaseIndex++;setPhase(phaseList[phaseIndex]);if(phase==='flip'&&BOT)botWait=.2}else{showLevelComplete();return}}score=Math.floor(phaseProgress()*100);if(score!==lastPct)updateHud()}
+function carpetPath(){if(level.shape==='oval'){ctx.beginPath();ctx.ellipse(RUG.x+RUG.w/2,RUG.y+RUG.h/2,RUG.w/2,RUG.h/2,0,0,Math.PI*2)}else if(level.shape==='flower'||level.shape==='medallion'||level.shape==='irregular'){ctx.beginPath();for(let i=0;i<=96;i++){const a=i/96*Math.PI*2;let r=level.shape==='flower'?.91+.075*Math.cos(a*8):level.shape==='medallion'?.94+.025*Math.cos(a*4):.83+.09*Math.sin(a*3+.4)+.055*Math.cos(a*5-.7)+.035*Math.sin(a*7);const x=RUG.x+RUG.w/2+Math.cos(a)*RUG.w/2*r,y=RUG.y+RUG.h/2+Math.sin(a)*RUG.h/2*r;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.closePath()}else roundRect(RUG.x,RUG.y,RUG.w,RUG.h,RUG.r)}
+function drawCarpet(){const rugBase=sideBack?(level.backBase||'#bba889'):level.base,rugAccent=sideBack?(level.backAccent||level.accent):level.accent;ctx.save();carpetPath();ctx.fillStyle=rugBase;ctx.fill();ctx.save();carpetPath();ctx.clip();const cw=RUG.w/COLS,ch=RUG.h/ROWS;
+ // Woven motifs are underneath soil, foam and dirty rinse water, so each pass reveals the original rug.
+ ctx.globalAlpha=sideBack?.72:.92;ctx.strokeStyle=rugAccent;ctx.fillStyle=rugAccent;ctx.lineWidth=1.7;
+ if(level.pattern==='stripe'||level.shape==='runner'){for(let x=RUG.x+8;x<RUG.x+RUG.w;x+=13){ctx.globalAlpha=.22;line(x,RUG.y+5,x,RUG.y+RUG.h-5)}}
+ else if(level.pattern==='rosette'&&levelIndex===5){ctx.globalAlpha=.58;ctx.lineWidth=2.3;for(let y=RUG.y+18;y<RUG.y+RUG.h;y+=30){ctx.beginPath();for(let x=RUG.x;x<=RUG.x+RUG.w;x+=5){const yy=y+Math.sin((x-RUG.x)/RUG.w*Math.PI*4+clock*.02)*5;if(x===RUG.x)ctx.moveTo(x,yy);else ctx.lineTo(x,yy)}ctx.stroke()}for(let y=RUG.y+34;y<RUG.y+RUG.h-20;y+=62)for(let x=RUG.x+35;x<RUG.x+RUG.w-20;x+=74){ctx.beginPath();ctx.ellipse(x,y,9,4,-.45,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill()}}
+ else if(level.pattern==='rosette'){const mx=RUG.x+RUG.w/2,my=RUG.y+RUG.h/2,rad=Math.min(RUG.w,RUG.h)*.34;for(let ring=1;ring<=4;ring++){ctx.globalAlpha=.5;ctx.lineWidth=ring===4?2.4:1.8;ctx.beginPath();ctx.ellipse(mx,my,rad*ring/4,rad*ring/4,0,0,Math.PI*2);ctx.stroke()}for(let a=0;a<16;a++){const ang=a*Math.PI/8,px=mx+Math.cos(ang)*rad*.58,py=my+Math.sin(ang)*rad*.58;ctx.globalAlpha=.68;ctx.beginPath();ctx.ellipse(px,py,rad*.12,rad*.075,ang,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(px,py,2.4,0,Math.PI*2);ctx.fill()}for(let y=RUG.y+17;y<RUG.y+RUG.h;y+=40)for(let x=RUG.x+17;x<RUG.x+RUG.w;x+=40){ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.stroke()}}
+ else if(level.pattern==='medallion'){ctx.globalAlpha=.58;ctx.lineWidth=2.6;for(let inset=13;inset<=37;inset+=8){roundRect(RUG.x+inset,RUG.y+inset,RUG.w-2*inset,RUG.h-2*inset,14);ctx.stroke()}const mx=RUG.x+RUG.w/2,my=RUG.y+RUG.h/2,rad=Math.min(RUG.w,RUG.h)*.31;for(let ring=1;ring<=4;ring++){ctx.beginPath();ctx.ellipse(mx,my,rad*ring/4,rad*ring/4,0,0,Math.PI*2);ctx.stroke()}for(let a=0;a<16;a++){const ang=a*Math.PI/8;ctx.beginPath();ctx.ellipse(mx+Math.cos(ang)*rad*.68,my+Math.sin(ang)*rad*.68,rad*.14,rad*.085,ang,0,Math.PI*2);ctx.stroke()}for(let a=0;a<8;a++){const ang=a*Math.PI/4;ctx.beginPath();ctx.arc(mx+Math.cos(ang)*rad*.35,my+Math.sin(ang)*rad*.35,rad*.095,0,Math.PI*2);ctx.stroke()}}
+ else if(level.pattern==='patchwork'){ctx.globalAlpha=.62;ctx.lineWidth=2.2;const palette=['#f3c66b','#f4e2b8','#76a99a','#d36f4e','#81648c'];for(let row=0;row<5;row++)for(let col=0;col<6;col++){const x=RUG.x+RUG.w*(col+.5)/6,y=RUG.y+RUG.h*(row+.5)/5,w=RUG.w/6,h=RUG.h/5;ctx.fillStyle=palette[(row*3+col*2)%palette.length];ctx.globalAlpha=.16;ctx.fillRect(x-w*.47,y-h*.46,w*.94,h*.92);ctx.globalAlpha=.74;ctx.strokeRect(x-w*.47,y-h*.46,w*.94,h*.92);ctx.beginPath();ctx.arc(x,y,Math.min(w,h)*.21,0,Math.PI*2);ctx.stroke();if((row+col)%2===0){ctx.beginPath();ctx.moveTo(x-w*.28,y);ctx.lineTo(x+w*.28,y);ctx.moveTo(x,y-h*.26);ctx.lineTo(x,y+h*.26);ctx.stroke()}}}
+ else {for(let y=RUG.y+8;y<RUG.y+RUG.h;y+=24)for(let x=RUG.x+8;x<RUG.x+RUG.w;x+=24){ctx.globalAlpha=.22;ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x+7,y);ctx.lineTo(x,y+7);ctx.lineTo(x-7,y);ctx.closePath();ctx.stroke()}}
+ ctx.globalAlpha=1;
+ // Woven border and corner flourishes make the clean original design unmistakable.
+ ctx.globalAlpha=.8;ctx.strokeStyle=rugAccent;ctx.lineWidth=2.2;const inset=Math.min(18,RUG.w*.055,RUG.h*.055);carpetPath();ctx.stroke();if(level.shape!=='runner'){ctx.beginPath();ctx.roundRect?.(RUG.x+inset,RUG.y+inset,RUG.w-2*inset,RUG.h-2*inset,10);ctx.stroke();for(const [cx,cy,sx,sy] of [[RUG.x+inset,RUG.y+inset,1,1],[RUG.x+RUG.w-inset,RUG.y+inset,-1,1],[RUG.x+inset,RUG.y+RUG.h-inset,1,-1],[RUG.x+RUG.w-inset,RUG.y+RUG.h-inset,-1,-1]]){ctx.beginPath();ctx.moveTo(cx,cy+sy*20);ctx.quadraticCurveTo(cx+sx*2,cy+sy*2,cx+sx*20,cy);ctx.quadraticCurveTo(cx+sx*3,cy+sy*3,cx+sx*12,cy+sy*12);ctx.stroke()}}
+ // Wool nap catches light in fine directional strokes.
+ for(let y=RUG.y+4;y<RUG.y+RUG.h-3;y+=4){ctx.strokeStyle=sideBack?'rgba(55,45,30,.12)':'rgba(255,255,255,.30)';ctx.lineWidth=1;line(RUG.x+4,y,RUG.x+RUG.w-4,y)}
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){if(!inside[y][x])continue;const px=RUG.x+(x+.5)*cw,py=RUG.y+(y+.5)*ch,v=dirt[y][x],type=dirtType[y][x];if(v>.025){ctx.globalAlpha=Math.min(.94,v*.92);ctx.fillStyle=STAIN[type]?.color||'#59402e';ctx.beginPath();if(type==='hair'){ctx.lineWidth=1.8;ctx.strokeStyle=STAIN.hair.color;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(px-cw*.4,py-ch*.25+k*2);ctx.quadraticCurveTo(px,py-ch*.7+k*2,px+cw*.4,py+ch*.25+k*2);ctx.stroke()}}else{roundRect(RUG.x+x*cw-.25,RUG.y+y*ch-.25,cw+.5,ch+.5,Math.min(cw,ch)*.32);ctx.fill()}}
+ if(type==='hair'&&v>.025){const hasPull=phase==='vacuum'&&Array.isArray(pointer),pull=hasPull?clamp(1-Math.hypot(px-pointer[0],py-pointer[1])/(BRUSH_R*2.4),0,1):0;ctx.save();ctx.globalAlpha=Math.min(.98,v*1.1);ctx.strokeStyle=STAIN.hair.color;ctx.lineWidth=Math.max(.7,cw*.1);for(let k=0;k<5;k++){const seed=(x*97+y*53+k*29)%101,ang=seed/101*Math.PI*2,len=(.45+(seed%43)/50)*Math.min(cw,ch)*1.5,lean=pull*.88,sx=px+Math.cos(ang)*cw*.25,sy=py+Math.sin(ang)*ch*.22,ex=sx+Math.cos(ang)*len*(1-lean)+(hasPull?lean*(pointer[0]-sx)*.32:0),ey=sy+Math.sin(ang)*len*(1-lean)+(hasPull?lean*(pointer[1]-sy)*.32:0);ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo((sx+ex)/2+Math.sin(ang)*2,(sy+ey)/2-Math.cos(ang)*2,ex,ey);ctx.stroke()}ctx.restore()}
+ const wv=wash[y][x];if(wv>.025){ctx.globalAlpha=Math.min(.82,wv*.82);ctx.fillStyle=phase.startsWith('rinse')?'#7b5b42':'#725849';ctx.beginPath();ctx.ellipse(px,py,cw*.9,ch*.9,0,0,Math.PI*2);ctx.fill()}
+ const f=foam[y][x];if(f>.025){ctx.globalAlpha=Math.min(.76,f*.7);ctx.fillStyle=phase.startsWith('rinse')||phase.startsWith('extract')?'#8eddf4':'#fff';ctx.beginPath();ctx.ellipse(px,py,cw*.7,ch*.65,0,0,Math.PI*2);ctx.fill();if(f>.48&&(x+y)%3===0){ctx.globalAlpha=Math.min(.95,f*.86);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px,py,Math.min(cw,ch)*.32,0,Math.PI*2);ctx.fill()}}
+ if(polish[y][x]>.1){ctx.globalAlpha=Math.min(.25,polish[y][x]*.22);ctx.fillStyle='#fff';ctx.fillRect(RUG.x+x*cw,RUG.y+y*ch,cw,ch)}}
+ ctx.globalAlpha=1;ctx.restore();ctx.setLineDash([3,5]);ctx.strokeStyle='#92846b';ctx.lineWidth=1.3;carpetPath();ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=2.2;ctx.strokeStyle=COL.ink;carpetPath();ctx.stroke();ctx.restore()}
+function drawBrush(){
+ if(!pointer||mode!=='play'||phase==='flip')return;
+ const colors={vacuum:'#cbd5df',rotary:'#fb923c',sponge:'#facc54',scraper:'#cbd5e1',spray:'#93c5fd',foam:'#fff7cc',hose:'#45c8ef',extractor:'#a5d9e8',polish:'#f5d778'};
+ const color=colors[selectedTool]||'#d9f4ff';ctx.save();carpetPath();ctx.clip();ctx.translate(pointer[0],pointer[1]);ctx.rotate(brushAngle);
+ ctx.fillStyle=selectedTool==='hose'?'rgba(69,200,239,.18)':selectedTool==='foam'?'rgba(255,249,214,.6)':'rgba(255,255,255,.38)';ctx.beginPath();ctx.arc(0,0,BRUSH_R,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(31,35,41,.35)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,BRUSH_R,0,Math.PI*2);ctx.stroke();ctx.translate(0,-12);
+ if(selectedTool==='vacuum'){
+  ctx.fillStyle='#687581';roundRect(-17,-16,28,26,6);ctx.fill();ctx.strokeStyle=COL.ink;ctx.stroke();ctx.fillStyle='#303a42';roundRect(-23,8,46,7,3);ctx.fill();ctx.fillStyle='#9ba8b2';roundRect(-10,-23,13,9,3);ctx.fill();
+ }else if(selectedTool==='rotary'){
+  ctx.fillStyle='#f6a344';roundRect(-5,-25,10,27,4);ctx.fill();ctx.strokeStyle=COL.ink;ctx.stroke();ctx.fillStyle='#ef8e2e';ctx.beginPath();ctx.arc(0,7,14,0,Math.PI*2);ctx.fill();ctx.strokeStyle=COL.ink;ctx.stroke();ctx.fillStyle='#fff1d4';ctx.beginPath();ctx.arc(0,7,5,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle='#78350f';ctx.lineWidth=1.5;for(let a=0;a<8;a++){const ang=a*Math.PI/4+clock*2;line(Math.cos(ang)*8,7+Math.sin(ang)*8,Math.cos(ang)*12,7+Math.sin(ang)*12)}
+ }else if(selectedTool==='sponge'){
+  ctx.fillStyle='#f6d45c';roundRect(-21,-8,42,18,6);ctx.fill();ctx.strokeStyle=COL.ink;ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='#fff0a9';for(let y=-3;y<8;y+=6)for(let x=-15;x<18;x+=9){ctx.beginPath();ctx.arc(x,y,1.5,0,Math.PI*2);ctx.fill()}
+ }else if(selectedTool==='scraper'){
+  ctx.fillStyle='#d7e0e6';ctx.beginPath();ctx.moveTo(-23,5);ctx.lineTo(23,5);ctx.lineTo(18,13);ctx.lineTo(-18,13);ctx.closePath();ctx.fill();ctx.strokeStyle=COL.ink;ctx.stroke();ctx.fillStyle='#b68148';roundRect(-4,-1,8,20,3);ctx.fill();ctx.stroke();
+ }else if(selectedTool==='spray'){
+  ctx.strokeStyle=COL.ink;ctx.lineWidth=1.5;ctx.fillStyle='#9ed5f2';roundRect(-13,-2,25,20,5);ctx.fill();ctx.stroke();ctx.fillStyle='#d8effa';ctx.fillRect(-8,2,15,5);ctx.fillStyle='#5d7890';roundRect(-6,-11,8,10,2);ctx.fill();ctx.stroke();ctx.fillStyle='#566b7a';ctx.fillRect(0,-10,14,3);ctx.fillRect(10,-10,4,7);ctx.strokeStyle='#5daee0';for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(18+k*3,-12-k*3,1.5,0,Math.PI*2);ctx.stroke()}
+ }else if(selectedTool==='foam'){
+  ctx.strokeStyle='#b57a42';ctx.lineWidth=5;line(0,8,-5,-17);ctx.strokeStyle=COL.ink;ctx.lineWidth=1.3;line(0,8,-5,-17);ctx.fillStyle='#fff3c5';roundRect(-22,-21,34,12,6);ctx.fill();ctx.strokeStyle=COL.ink;ctx.stroke();ctx.fillStyle='#fff';for(let x=-16;x<8;x+=8){ctx.beginPath();ctx.arc(x,-15,2,0,Math.PI*2);ctx.fill()}
+ }else if(selectedTool==='hose'){
+  ctx.strokeStyle='#258ba9';ctx.lineWidth=5;line(-22,9,5,9);ctx.strokeStyle=COL.ink;ctx.lineWidth=1.2;line(-22,9,5,9);ctx.fillStyle='#52c7e8';ctx.beginPath();ctx.moveTo(4,4);ctx.lineTo(22,0);ctx.lineTo(24,5);ctx.lineTo(5,12);ctx.closePath();ctx.fill();ctx.strokeStyle=COL.ink;ctx.stroke();ctx.strokeStyle='#78dcf5';ctx.lineWidth=2;for(let k=0;k<3;k++)line(23,3+k*3,30,1+k*5)
+ }else if(selectedTool==='extractor'){
+  ctx.fillStyle='#b9dce8';roundRect(-23,3,46,10,4);ctx.fill();ctx.strokeStyle=COL.ink;ctx.stroke();ctx.fillStyle='#6c8791';for(let x=-16;x<18;x+=7)roundRect(x,5,3,6,1),ctx.fill();ctx.strokeStyle='#4d7482';ctx.lineWidth=3;line(0,3,-4,-20);ctx.strokeStyle=COL.ink;ctx.lineWidth=1;line(0,3,-4,-20)
+ }else if(selectedTool==='polish'){
+  ctx.fillStyle='#d4ae54';roundRect(-22,-3,28,14,5);ctx.fill();ctx.strokeStyle=COL.ink;ctx.stroke();ctx.fillStyle='#fff2b9';roundRect(-18,-1,20,10,4);ctx.fill();ctx.fillStyle='#b68148';roundRect(2,-1,7,9,3);ctx.fill();ctx.strokeStyle=COL.ink;ctx.stroke();ctx.fillStyle='#77644a';roundRect(6,-18,6,19,3);ctx.fill();ctx.stroke();
+ }
+ ctx.restore()
+}
+function drawRemainingHint(){if(!(phase==='scrub'||phase==='scrubBack')||cleanPct()<.85||allDirtGone())return;let best=null,bv=.045;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inside[y][x]&&dirt[y][x]>bv){best={x,y};bv=dirt[y][x]}if(!best)return;const x=RUG.x+(best.x+.5)*RUG.w/COLS,y=RUG.y+(best.y+.5)*RUG.h/ROWS,r=5+Math.sin(clock*7)*1.2;ctx.save();ctx.strokeStyle='#ffbf36';ctx.lineWidth=2;ctx.globalAlpha=.95;ctx.beginPath();ctx.arc(x,y,r+2,0,Math.PI*2);ctx.stroke();ctx.fillStyle='rgba(255,191,54,.18)';ctx.beginPath();ctx.arc(x,y,r+2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff8db';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,r-1,0,Math.PI*2);ctx.stroke();ctx.restore()}
+function render(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(dpr*cam.s,0,0,dpr*cam.s,dpr*cam.x,dpr*(cam.y+shake));const left=toWorld(0,0)[0],right=toWorld(cw,0)[0];drawGround(left-20,right+20);drawCarpet();drawRemainingHint();drawBrush();drawBits();drawPopups(left,right)}
+function shareCanvas(res){const prev=ctx,c=document.createElement('canvas');c.width=1080;c.height=1350;ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,1080,1350);ctx.fillStyle=COL.dot;for(let y=18;y<1350;y+=36)for(let x=18;x<1080;x+=36){ctx.beginPath();ctx.arc(x,y,1.5,0,7);ctx.fill()}ctx.fillStyle=COL.ink;ctx.font='400 42px "Balsamiq Sans",sans-serif';ctx.fillText('一刷焕新 · 八关挑战',80,120);ctx.font='400 180px "Balsamiq Sans",sans-serif';ctx.fillText('8 / 8',75,350);ctx.fillStyle=COL.muted;ctx.font='400 30px "Balsamiq Sans",sans-serif';ctx.fillText('清洗正反面 · 恢复地毯原本花纹',82,415);ctx.save();ctx.translate(540,820);ctx.scale(2.1,2.1);ctx.translate(-RUG.x-RUG.w/2,-RUG.y-RUG.h/2);drawCarpet();ctx.restore();ctx.fillStyle=COL.faint;ctx.font='400 26px "Balsamiq Sans",sans-serif';ctx.fillText(GAME.toUpperCase(),82,1235);ctx=prev;return c}
+function resize(){fitView();cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr)}addEventListener('resize',resize);resize();window.__freeze=Q.has('still');makeDirt();$('startFoot').innerHTML=lifetimeLine();$('startCard').querySelector('.title').textContent=GAME;$('startCard').querySelector('.keys').innerHTML='<kbd>拖动</kbd>使用全套工具闯过八关，第三至第八关要翻面清洗';$('startCard').querySelector('.tag').textContent='八关逐渐加难：短毛毯、圆绒毯、长毛毯、花瓣羊毛毯、庄园厚绒毯、海岸线大毯、皇家宴会毯和不规则拼花毯。清洁后，地毯原本的颜色与花纹会逐渐显露。';$('playBtn').querySelector('span').textContent='开始闯关';$('playBtn').querySelector('kbd').textContent='Space';$('hint').innerHTML='<span>先吸走灰尘和宠物毛</span>';$('score').nextElementSibling.textContent='吸尘除毛';$('best').nextElementSibling.textContent='最佳';$('endCard').querySelector('.row .label').textContent='八关全部清洁完成';$('endScore').nextElementSibling.textContent='完成关卡';$('endBest').nextElementSibling.textContent='最佳';$('againBtn').querySelector('span').textContent='再挑战一次';$('shareBtn').setAttribute('aria-label','保存清洁成绩卡');$('shareBtn').title='保存清洁成绩卡';$('jobLabel').classList.add('hidden');$('toolShelf').classList.add('hidden');$('hint').classList.remove('hidden');
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 2400);
+}
+
+async function share(res) {
+  if (!res) {
+    return;
+  }
+  try {
+    await document.fonts.ready;
+    const blob = await new Promise((r) => shareCanvas(res).toBlob(r, 'image/png'));
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `一刷焕新-${res.score}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast('清洁成绩卡已保存');
+  } catch (e) {
+    toast('成绩卡保存失败');
+  }
+}
+
+$('startFoot').innerHTML = lifetimeLine();
+renderLevelNav();
+if (Q.has('autoplay') || BOT) {
+  startGame();
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+  last = now;
+  if (!window.__freeze) {
+    update(dt);
+  }
+  render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
